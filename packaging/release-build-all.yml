@@ -1,0 +1,231 @@
+# GitHub Actions ワークフロー案: ADS-B Radar Windows (x64 / ARM64) / Mac (arm64) 統合ビルド
+#
+# 【重要】配置先: .github/workflows/release-build-all.yml
+# GitHub App の workflows 権限不足のため、本リポジトリでは packaging/release-build-all.yml に
+# 案として配置しています。リポジトリ管理者が手動で .github/workflows/release-build-all.yml へ配置してください。
+#
+# - 実行トリガーは手動実行（workflow_dispatch）のみです。push / pull_request では実行しません。
+# - Windows（x64: windows-latest / arm64: windows-11-arm の matrix、fail-fast: false）と Mac（macos-15）を
+#   並列実行し、それぞれ別 artifact（AdsbRadar-Windows-x64 / AdsbRadar-Windows-arm64 / AdsbRadar-macOS-arm64）
+#   としてアップロードします。
+# - build_store_package 入力が true のときのみ Store 用バンドル（x64|ARM64 .msixupload）を生成します。
+#   実提出時は Package.appxmanifest のプレースホルダ Identity を実値へ置換してください。
+# - GitHub Releases への自動作成・添付は行いません。全 artifact を確認のうえ手動で Releases へ添付してください。
+# - 注: windows-11-arm ランナーでの NSIS 導入・ビルド、Store バンドル生成、および Mac 実機での動作は未検証です。
+
+name: Build ADS-B Radar (Windows & Mac)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '共通の表示バージョン（例: 0.1.0。省略時は各プロジェクトの既定バージョンを使用）'
+        required: false
+        type: string
+        default: ''
+      mac_build_version:
+        description: 'Mac 版ビルドバージョン CFBundleVersion（任意・省略時は表示バージョンの数値部）'
+        required: false
+        type: string
+        default: ''
+      build_windows:
+        description: 'Windows 版インストーラー exe をビルドする'
+        required: false
+        type: boolean
+        default: true
+      build_macos:
+        description: 'Mac 版 DMG をビルドする'
+        required: false
+        type: boolean
+        default: true
+      build_store_package:
+        description: 'Microsoft Store 用バンドル（x64|ARM64 .msixupload）も生成する'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows (${{ matrix.arch }})
+    if: ${{ inputs.build_windows }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            platform: x64
+            rid: win-x64
+            runner: windows-latest
+            artifact_name: AdsbRadar-Windows-x64
+          - arch: arm64
+            platform: ARM64
+            rid: win-arm64
+            runner: windows-11-arm
+            artifact_name: AdsbRadar-Windows-arm64
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Show .NET environment
+        run: dotnet --info
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          # 注: windows-11-arm ランナー上での NSIS 導入（WoW64 経由の x86 バイナリ実行およびフォールバック経路）は CI 未検証
+          function Find-MakeNsis {
+            $cmd = Get-Command makensis.exe -ErrorAction SilentlyContinue
+            if ($cmd) { return $cmd.Source }
+            $candidates = @()
+            if (-not [string]::IsNullOrWhiteSpace(${env:ProgramFiles(x86)})) {
+              $candidates += (Join-Path ${env:ProgramFiles(x86)} "NSIS\makensis.exe")
+            }
+            if (-not [string]::IsNullOrWhiteSpace($env:ProgramFiles)) {
+              $candidates += (Join-Path $env:ProgramFiles "NSIS\makensis.exe")
+            }
+            $candidates += "C:\ProgramData\chocolatey\bin\makensis.exe"
+            if (-not [string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
+              $tempNsisDir = Join-Path $env:RUNNER_TEMP "nsis"
+              if (Test-Path $tempNsisDir) {
+                $found = Get-ChildItem -Path $tempNsisDir -Recurse -Filter "makensis.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($found) { $candidates += $found.FullName }
+              }
+            }
+            foreach ($path in $candidates) {
+              if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
+            }
+            return $null
+          }
+
+          $makensis = Find-MakeNsis
+          if (-not $makensis -and (Get-Command choco -ErrorAction SilentlyContinue)) {
+            Write-Host "[info] choco で NSIS のインストールを試みます..."
+            choco install nsis -y --no-progress
+            $makensis = Find-MakeNsis
+          }
+          if (-not $makensis -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+            Write-Host "[info] winget で NSIS のインストールを試みます..."
+            winget install --id NSIS.NSIS --exact --silent --accept-package-agreements --accept-source-agreements
+            $makensis = Find-MakeNsis
+          }
+          if (-not $makensis) {
+            Write-Host "[info] SourceForge から NSIS 3.11 ポータブル zip をダウンロードします..."
+            $zipPath = Join-Path $env:RUNNER_TEMP "nsis.zip"
+            $extractDir = Join-Path $env:RUNNER_TEMP "nsis"
+            if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
+            Invoke-WebRequest -Uri "https://sourceforge.net/projects/nsis/files/NSIS%203/3.11/nsis-3.11.zip/download" -OutFile $zipPath -UseBasicParsing
+            Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+            $makensis = Find-MakeNsis
+          }
+          if (-not $makensis) {
+            throw "NSIS（makensis.exe）のインストール・検出に失敗しました。"
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value (Split-Path -Path $makensis -Parent)
+          Write-Host "[info] makensis: $makensis"
+          & $makensis /VERSION
+          if ($LASTEXITCODE -ne 0) {
+            throw "makensis /VERSION の実行に失敗しました（終了コード: $LASTEXITCODE）"
+          }
+
+      - name: Run AdsbRadar.Core self-tests
+        run: dotnet run --project tests/AdsbRadar.Core.Tests/AdsbRadar.Core.Tests.csproj -c Release
+
+      - name: Build unpackaged app and NSIS installer
+        shell: powershell
+        env:
+          ADSBRADAR_VERSION: ${{ inputs.version }}
+        run: |
+          $params = @{
+            SkipTests         = $true
+            RuntimeIdentifier = '${{ matrix.rid }}'
+            Platform          = '${{ matrix.platform }}'
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:ADSBRADAR_VERSION)) {
+            $params.Version = $env:ADSBRADAR_VERSION
+          }
+          & .\packaging\build-installer.ps1 @params
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: |
+            dist/windows/AdsbRadar-*-windows-${{ matrix.arch }}-setup.exe
+            dist/windows/AdsbRadar-*-windows-${{ matrix.arch }}-setup.exe.sha256
+          if-no-files-found: error
+
+  store-package:
+    name: Build Store Bundle (x64|ARM64)
+    if: ${{ inputs.build_store_package == true }}
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build Store msixupload bundle
+        shell: powershell
+        run: |
+          # 実提出用では Package.appxmanifest の PLACEHOLDER を実値へ置換し -AllowPlaceholderIdentity を外すこと
+          & .\packaging\build-store-package.ps1 -Platform "x64|ARM64" -SkipTests -AllowPlaceholderIdentity
+
+      - name: Upload Store bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdsbRadar-Windows-StoreBundle
+          path: |
+            dist-store/*.msixupload
+            dist-store/*.msixupload.sha256
+          if-no-files-found: error
+
+  build-macos:
+    name: Build Mac DMG (arm64)
+    if: ${{ inputs.build_macos }}
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Show .NET environment
+        run: dotnet --info
+
+      - name: Run AdsbRadar.Core self-tests
+        run: dotnet run --project tests/AdsbRadar.Core.Tests/AdsbRadar.Core.Tests.csproj -c Release
+
+      - name: Build .app, ad-hoc sign, and create DMG
+        env:
+          ADSBRADAR_VERSION: ${{ inputs.version }}
+          ADSBRADAR_BUILD_VERSION: ${{ inputs.mac_build_version }}
+        run: |
+          chmod +x packaging/macos/*.sh
+          ./packaging/macos/build-dmg.sh
+
+      - name: Upload Mac DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdsbRadar-macOS-arm64
+          path: |
+            dist/macos/AdsbRadar-*-macos-arm64.dmg
+            dist/macos/AdsbRadar-*-macos-arm64.dmg.sha256
+          if-no-files-found: error

@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:AdsbRadar.Mac.Views"
+        x:Class="AdsbRadar.Mac.Views.MainWindow"
+        Title="ADS-B Radar"
+        Width="1280"
+        Height="800"
+        MinWidth="900"
+        MinHeight="600">
+
+    <Grid x:Name="RootGrid" RowDefinitions="*,2,54" Background="#FFFFFF">
+
+        <Grid x:Name="ContentHost" Grid.Row="0">
+            <views:RadarView x:Name="RadarScreen" IsVisible="True" />
+            <views:FlightDetailView x:Name="FlightDetailScreen" IsVisible="False" />
+            <views:AirportBoardView x:Name="AirportBoardScreen" IsVisible="False" />
+            <views:SettingsView x:Name="SettingsScreen" IsVisible="False" />
+        </Grid>
+
+        <Border x:Name="TabTopDivider" Grid.Row="1" Background="#000000" />
+
+        <Grid x:Name="TabBar" Grid.Row="2" ColumnDefinitions="*,1,*,1,*,1,*,1,Auto" Background="#FFFFFF">
+
+            <Button x:Name="TabRadarBtn" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    BorderThickness="0" CornerRadius="0" Click="OnTabClick" Tag="radar">
+                <TextBlock x:Name="TabRadarLabel" Text="レーダー" FontSize="15" FontWeight="Bold" />
+            </Button>
+            <Border x:Name="TabSep1" Grid.Column="1" Background="#999999" />
+
+            <Button x:Name="TabDetailBtn" Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    BorderThickness="0" CornerRadius="0" Click="OnTabClick" Tag="detail">
+                <TextBlock x:Name="TabDetailLabel" Text="便詳細" FontSize="15" />
+            </Button>
+            <Border x:Name="TabSep2" Grid.Column="3" Background="#999999" />
+
+            <Button x:Name="TabAirportBtn" Grid.Column="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    BorderThickness="0" CornerRadius="0" Click="OnTabClick" Tag="airport">
+                <TextBlock x:Name="TabAirportLabel" Text="空港発着" FontSize="15" />
+            </Button>
+            <Border x:Name="TabSep3" Grid.Column="5" Background="#999999" />
+
+            <Button x:Name="TabSettingsBtn" Grid.Column="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    BorderThickness="0" CornerRadius="0" Click="OnTabClick" Tag="settings">
+                <TextBlock x:Name="TabSettingsLabel" Text="設定" FontSize="15" />
+            </Button>
+            <Border x:Name="TabSep4" Grid.Column="7" Background="#999999" />
+
+            <Border Grid.Column="8" Padding="8,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+                    <Button x:Name="GlobalRefreshBtn" Width="38" Height="36" Padding="0" CornerRadius="0"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            BorderThickness="1" Click="OnRefreshClick"
+                            ToolTip.Tip="更新 (⌘R)" AutomationProperties.Name="更新">
+                        <PathIcon Width="15" Height="15"
+                                  Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z" />
+                    </Button>
+                    <Button x:Name="FullScreenBtn" Width="38" Height="36" Padding="0" CornerRadius="0"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            BorderThickness="1" Click="OnFullScreenClick"
+                            ToolTip.Tip="フルスクリーン切替 (⌃⌘F)" AutomationProperties.Name="フルスクリーン切替">
+                        <PathIcon x:Name="FullScreenIcon" Width="15" Height="15"
+                                  Data="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

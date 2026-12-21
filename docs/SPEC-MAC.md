@@ -22,8 +22,8 @@ Mac 版は `AdsbRadar.Core` を Windows 版と共有し、UI・描画・OS 連�
 | フルスクリーン | `F11` / `Esc` | `⌃⌘F` / `Esc` |
 | 終了 | 閉じるボタンで確認 | `⌘Q` およびメニューバー「終了」 |
 | メニューバー | なし | 「ADS-B Radar／表示／ウィンドウ／ヘルプ」を用意 |
-| データ保存先 | アプリデータ配下（MSIX / exe 分岐） | `~/Library/Application Support/AdsbRadar/` 配下 |
-| AirLabs API キー保存 | DPAPI | macOS キーチェーン（Security フレームワーク `SecItem` 経由、シェルコマンドは使わない） |
+| データ保存先 | アプリデータ配下（MSIX / exe 分岐） | `~/Library/Application Support/AdsbRadarDesktop/` 配下 |
+| AirLabs API キー保存 | DPAPI | macOS キーチェーン（`/usr/bin/security` の generic password 経由、シェルは経由しない） |
 | アップデート確認 | Store 版は Store 更新／exe は更新確認 | GitHub Releases の更新確認のみ行い、ダウンロード先を開く |
 
 ## 3. 互換性と共通ルール

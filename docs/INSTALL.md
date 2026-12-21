@@ -1,6 +1,8 @@
-# ADS-B Radar for Windows インストール・アンインストール手順
+# ADS-B Radar Desktop インストール・アンインストール手順
 
-## 動作環境
+## Windows 版
+
+### 動作環境
 
 - Windows 10 バージョン 1809（ビルド 17763）以降、または Windows 11
 - 対応アーキテクチャ：`x64` / `ARM64`
@@ -43,6 +45,41 @@ Windows の「設定」→「アプリ」→「インストールされている
 ### アンインストール（MSIX 版）
 
 スタートメニューまたは「設定」→「アプリ」→「インストールされているアプリ」からアンインストールする。MSIX パッケージ領域の `LocalFolder` は通常削除されるため、必要な設定・プロファイルは事前に設定画面から JSON エクスポートしておくこと。
+
+## Mac 版
+
+### 動作環境
+
+- Apple Silicon Mac（`arm64`）
+- macOS 13（Ventura）以降
+- .NET ランタイムの事前導入は不要（自己完結型アプリバンドル）
+- 外部データ取得のためインターネット接続が必要
+
+### DMG 版の導入
+
+1. GitHub Releases から `AdsbRadar-<version>-macos-arm64.dmg` と同名の `.sha256` をダウンロードし、同じフォルダに置く。
+2. ターミナルで SHA-256 チェックサムを検証する（必要に応じて）：
+   ```sh
+   shasum -a 256 -c AdsbRadar-0.1.0-macos-arm64.dmg.sha256
+   ```
+   `AdsbRadar-0.1.0-macos-arm64.dmg: OK` と表示されれば一致している。
+3. DMG を開き、`AdsbRadar.app` を `Applications`（アプリケーション）フォルダへドラッグしてコピーする。
+
+### 初回起動時の注意（Gatekeeper）
+
+Mac 版は Apple Developer Program 未加入のため ad-hoc 署名で配布している。初回起動時に macOS の警告（「開発元が未確認」等）が表示された場合は、以下の手順で起動を許可する。
+
+1. `AdsbRadar.app` を一度ダブルクリックして起動を試み、警告ダイアログを表示させて閉じる。
+2. **「システム設定」→「プライバシーとセキュリティ」** を開く。
+3. セキュリティ欄に表示された ADS-B Radar の案内で **「このまま開く」** をクリックし、確認画面で開く。
+
+※ macOS Sequoia（macOS 15）以降では、右クリック（Control＋クリック）→「開く」で警告を回避する方法は使えない。必ず上記「システム設定」からの手順を行うこと。
+
+### アンインストール（Mac 版）
+
+1. アプリを終了したうえで、`/Applications/AdsbRadar.app` をゴミ箱へ移動する。
+2. 設定・空域プロファイル・地図タイルキャッシュ・ログは `~/Library/Application Support/AdsbRadarDesktop/` に保持される。完全に削除する場合は同フォルダを手動で削除する。
+3. AirLabs API キーを保存している場合は、設定画面の「取得」タブから削除するか、「キーチェーンアクセス」でサービス名 `com.github.ehjivh.adsbradar`（アカウント `airlabs_api_key`）の項目を削除する。
 
 ## 注意
 

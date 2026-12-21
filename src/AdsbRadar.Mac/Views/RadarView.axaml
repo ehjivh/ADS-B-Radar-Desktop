@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AdsbRadar.Mac.Controls"
+             x:Class="AdsbRadar.Mac.Views.RadarView">
+
+    <Grid x:Name="RootGrid" RowDefinitions="52,2,*">
+
+        <!-- 上部ヘッダー（左：空域プロファイル切替、右：取得時刻と経過秒数） -->
+        <Border x:Name="HeaderBorder" Grid.Row="0" Padding="14,0">
+            <Grid ColumnDefinitions="Auto,*">
+                <Button x:Name="ProfileBtn" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                        CornerRadius="0" Padding="4,6" VerticalAlignment="Center" Click="OnProfileClick"
+                        ToolTip.Tip="空域プロファイルを切り替える">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="ProfileNameText" FontSize="20" FontWeight="Bold" Text="—" />
+                        <TextBlock x:Name="ProfileArrowText" FontSize="14" VerticalAlignment="Center" Text="▼" />
+                    </StackPanel>
+                </Button>
+
+                <TextBlock x:Name="FetchStatusText" Grid.Column="1" FontSize="14"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           TextWrapping="NoWrap" Text="未取得" />
+            </Grid>
+        </Border>
+
+        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#000000" />
+
+        <!-- メイン領域（左：Avalonia レーダー円盤、右：レンジ・選択機概要） -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,1,310">
+
+            <Border x:Name="RadarHitHost" Grid.Column="0" Background="Transparent"
+                    PointerPressed="OnRadarPointerPressed"
+                    DoubleTapped="OnRadarDoubleTapped">
+                <controls:RadarCanvasControl x:Name="RadarCanvas" />
+            </Border>
+
+            <Border x:Name="PaneDivider" Grid.Column="1" Background="#999999" />
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="RightPane" Margin="14,12" Spacing="10">
+                    <TextBlock x:Name="RangeHeading" Text="レンジ" FontSize="16" FontWeight="Bold" />
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="44,44,44" ColumnSpacing="8" RowSpacing="8">
+                        <Button x:Name="Range10Btn" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                CornerRadius="0" BorderThickness="1" Content="10 km" Tag="10" Click="OnRangeClick" />
+                        <Button x:Name="Range30Btn" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                CornerRadius="0" BorderThickness="1" Content="30 km" Tag="30" Click="OnRangeClick" />
+                        <Button x:Name="Range50Btn" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                CornerRadius="0" BorderThickness="1" Content="50 km" Tag="50" Click="OnRangeClick" />
+                        <Button x:Name="Range100Btn" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                CornerRadius="0" BorderThickness="1" Content="100 km" Tag="100" Click="OnRangeClick" />
+                        <Button x:Name="Range200Btn" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                CornerRadius="0" BorderThickness="1" Content="200 km" Tag="200" Click="OnRangeClick" />
+                        <Button x:Name="ManualRefreshBtn" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                CornerRadius="0" BorderThickness="1" Content="更新" Click="OnManualRefreshClick" />
+                    </Grid>
+
+                    <Border x:Name="PaneSectionLine" Height="1" Background="#999999" Margin="0,4" />
+
+                    <TextBlock x:Name="SelectedHeading" Text="選択中" FontSize="16" FontWeight="Bold" />
+
+                    <TextBlock x:Name="NoSelectionText" Text="機体をクリックで選択" FontSize="14" TextWrapping="Wrap" />
+
+                    <StackPanel x:Name="SelectionPanel" IsVisible="False" Spacing="0">
+                        <TextBlock x:Name="SelTitleText" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <Border x:Name="SelDiv0" Height="1" Background="#999999" />
+
+                        <Border Padding="0,8">
+                            <Grid ColumnDefinitions="105,*">
+                                <TextBlock x:Name="SelLblDist" Text="距離・方位" FontSize="13" />
+                                <TextBlock x:Name="SelValDist" Grid.Column="1" FontSize="13" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="SelDiv1" Height="1" Background="#999999" />
+
+                        <Border Padding="0,8">
+                            <Grid ColumnDefinitions="105,*">
+                                <TextBlock x:Name="SelLblAlt" Text="高度・昇降率" FontSize="13" />
+                                <TextBlock x:Name="SelValAlt" Grid.Column="1" FontSize="13" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="SelDiv2" Height="1" Background="#999999" />
+
+                        <Border Padding="0,8">
+                            <Grid ColumnDefinitions="105,*">
+                                <TextBlock x:Name="SelLblSpd" Text="速度・針路" FontSize="13" />
+                                <TextBlock x:Name="SelValSpd" Grid.Column="1" FontSize="13" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="SelDiv3" Height="1" Background="#999999" />
+
+                        <Border Padding="0,8">
+                            <Grid ColumnDefinitions="105,*">
+                                <TextBlock x:Name="SelLblIcao" Text="ICAO" FontSize="13" />
+                                <TextBlock x:Name="SelValIcao" Grid.Column="1" FontSize="13" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="SelDiv4" Height="1" Background="#999999" />
+
+                        <Button x:Name="OpenDetailBtn" Content="便詳細を開く" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                Height="40" Margin="0,10,0,4" CornerRadius="0" BorderThickness="1"
+                                Click="OnOpenDetailClick" />
+                        <TextBlock x:Name="SelHintText" Text="同じ機体を再クリック（またはダブルクリック）でも開けます"
+                                   FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>
