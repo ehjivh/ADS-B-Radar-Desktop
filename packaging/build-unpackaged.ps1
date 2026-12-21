@@ -121,17 +121,28 @@ if (-not [string]::IsNullOrWhiteSpace($IconPath) -and (Test-Path -LiteralPath $I
 & dotnet @publishArgs
 if ($LASTEXITCODE -ne 0) { throw "unpackaged publish に失敗しました" }
 
-# unpackaged publish で resources.pri や Assets がコピーされない場合があるため不足時は補完する
+# unpackaged 実行時、WinUI は exe と同フォルダの resources.pri から XAML を解決する。
+# publish 出力の resources.pri は Windows App SDK 側の小さい pri で上書きされている場合があり、
+# そのままだと起動時に "Cannot locate resource from 'ms-appx:///Views/MainWindow.xaml'" で落ちる。
+# アプリ本体の pri（AdsbRadar.Windows.pri）を resources.pri として必ず配置し直す。
 $priDest = Join-Path $OutputDir "resources.pri"
-if (-not (Test-Path -LiteralPath $priDest -PathType Leaf)) {
+$appPri = Join-Path $OutputDir "AdsbRadar.Windows.pri"
+if (Test-Path -LiteralPath $appPri -PathType Leaf) {
+    Copy-Item -LiteralPath $appPri -Destination $priDest -Force
+    Write-Host "[info] resources.pri をアプリ本体の pri で置き換えました: $appPri"
+}
+else {
     $objDir = Join-Path $RepoRoot "src\AdsbRadar.Windows\obj"
-    $priSource = Get-ChildItem -LiteralPath $objDir -Filter "*.pri" -File -Recurse -ErrorAction SilentlyContinue |
+    $priSource = Get-ChildItem -LiteralPath $objDir -Filter "AdsbRadar.Windows.pri" -File -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $_.Length -gt 0 } |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
     if ($null -ne $priSource) {
         Copy-Item -LiteralPath $priSource.FullName -Destination $priDest -Force
         Write-Host "[info] resources.pri を obj から補いました: $($priSource.FullName)"
+    }
+    else {
+        throw "アプリ本体の pri（AdsbRadar.Windows.pri）が見つかりません。XAML リソースを解決できません。"
     }
 }
 
