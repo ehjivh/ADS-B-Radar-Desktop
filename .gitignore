@@ -16,6 +16,7 @@ obj/
 AppPackages/
 BundleArtifacts/
 dist/
+dist-store/
 *.msix
 *.msixbundle
 *.msixupload
@@ -25,6 +26,11 @@ dist/
 *.appinstaller
 *.dmg
 *.app/
+
+# 自動生成するアプリアイコン・アセット（ビルド時に ensure-assets.ps1 / build-icon.ps1 で補完）
+src/AdsbRadar.App/Assets/*.png
+src/AdsbRadar.App/Assets/*.ico
+!src/AdsbRadar.App/Assets/README.md
 
 # 証明書・秘密鍵
 *.pfx

@@ -1,0 +1,184 @@
+﻿<#
+.SYNOPSIS
+    ADS-B Radar for Windows を unpackaged（パッケージなし）・自己完結型で publish する。
+.DESCRIPTION
+    AdsbRadar.App.csproj の既定値（WindowsPackageType=MSIX）は変更せず、
+    dotnet publish 時のプロパティ上書き（-p:WindowsPackageType=None 等）で出力する。
+#>
+param(
+    [string]$Version = "",
+    [string]$Configuration = "Release",
+    [string]$RuntimeIdentifier = "win-x64",
+    [string]$Platform = "x64",
+    [string]$OutputDir = "",
+    [string]$IconPath = "",
+    [switch]$SkipTests,
+    [switch]$SkipAssets
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$AppProj = Join-Path $RepoRoot "src\AdsbRadar.App\AdsbRadar.App.csproj"
+$TestProj = Join-Path $RepoRoot "tests\AdsbRadar.Core.Tests\AdsbRadar.Core.Tests.csproj"
+$EnvCs = Join-Path $RepoRoot "src\AdsbRadar.App\Services\AppRuntimeEnvironment.cs"
+
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+    throw "dotnet コマンドが見つかりません。.NET 11 SDK をインストールしてください。"
+}
+
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $Version = $env:ADSBRADAR_VERSION
+}
+if ([string]::IsNullOrWhiteSpace($Version) -and (Test-Path -LiteralPath $EnvCs -PathType Leaf)) {
+    $envText = Get-Content -LiteralPath $EnvCs -Raw -Encoding UTF8
+    if ($envText -match 'AppVersion\s*=\s*"([^"]+)"') {
+        $Version = $Matches[1]
+    }
+}
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    throw "バージョンを決定できませんでした。-Version または環境変数 ADSBRADAR_VERSION を指定してください。"
+}
+
+$Version = $Version.Trim()
+if ($Version.StartsWith("v")) {
+    $Version = $Version.Substring(1)
+}
+if ($Version -notmatch '^\d+(\.\d+){1,2}(-[0-9A-Za-z.-]+)?$') {
+    throw "バージョン形式が不正です: $Version"
+}
+
+$baseParts = ($Version -split '-', 2)[0] -split '\.'
+$vMajor = [int]$baseParts[0]
+$vMinor = if ($baseParts.Length -ge 2) { [int]$baseParts[1] } else { 0 }
+$vPatch = if ($baseParts.Length -ge 3) { [int]$baseParts[2] } else { 0 }
+$NumericVersion = "$vMajor.$vMinor.$vPatch.0"
+
+if ([string]::IsNullOrWhiteSpace($OutputDir)) {
+    $OutputDir = Join-Path $RepoRoot "dist\windows-unpackaged"
+}
+elseif (-not [System.IO.Path]::IsPathRooted($OutputDir)) {
+    $OutputDir = Join-Path $RepoRoot $OutputDir
+}
+
+if (-not $SkipAssets) {
+    Write-Host "=== 1. アセット画像の確認・補完 ==="
+    $ensureAssetsScript = Join-Path $PSScriptRoot "ensure-assets.ps1"
+    if ($PSVersionTable.PSEdition -eq "Core") {
+        $winPs = Get-Command powershell.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+        if ($winPs) {
+            & $winPs -NoProfile -ExecutionPolicy Bypass -File $ensureAssetsScript
+            if ($LASTEXITCODE -ne 0) { throw "ensure-assets.ps1 の実行に失敗しました" }
+        }
+        else {
+            & $ensureAssetsScript
+        }
+    }
+    else {
+        & $ensureAssetsScript
+    }
+}
+
+if (-not $SkipTests) {
+    Write-Host "=== 2. AdsbRadar.Core 自己テスト ==="
+    dotnet run --project $TestProj -c $Configuration
+    if ($LASTEXITCODE -ne 0) { throw "コア自己テストが失敗しました" }
+}
+
+Write-Host "=== 3. 出力先の初期化: $OutputDir ==="
+if (Test-Path -LiteralPath $OutputDir) {
+    Remove-Item -LiteralPath $OutputDir -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
+
+Write-Host "=== 4. dotnet publish (unpackaged / $Configuration / $RuntimeIdentifier / v$Version) ==="
+$publishArgs = @(
+    "publish", $AppProj,
+    "-c", $Configuration,
+    "-r", $RuntimeIdentifier,
+    "--self-contained", "true",
+    "-p:Platform=$Platform",
+    "-p:WindowsPackageType=None",
+    "-p:WindowsAppSDKSelfContained=true",
+    "-p:SelfContained=true",
+    "-p:EnableMsixTooling=true",
+    "-p:GenerateAppxPackageOnBuild=false",
+    "-p:AppxPackage=false",
+    "-p:AppxPackageSigningEnabled=false",
+    "-p:PublishSingleFile=false",
+    "-p:Version=$Version",
+    "-p:AssemblyVersion=$NumericVersion",
+    "-p:FileVersion=$NumericVersion",
+    "-p:InformationalVersion=$Version",
+    "-o", $OutputDir
+)
+
+if (-not [string]::IsNullOrWhiteSpace($IconPath) -and (Test-Path -LiteralPath $IconPath -PathType Leaf)) {
+    $resolvedIcon = (Resolve-Path -LiteralPath $IconPath).Path
+    $publishArgs += "-p:ApplicationIcon=$resolvedIcon"
+    Write-Host "[info] ApplicationIcon を適用: $resolvedIcon"
+}
+
+& dotnet @publishArgs
+if ($LASTEXITCODE -ne 0) { throw "unpackaged publish に失敗しました" }
+
+# unpackaged publish で resources.pri や Assets がコピーされない場合があるため不足時は補完する
+$priDest = Join-Path $OutputDir "resources.pri"
+if (-not (Test-Path -LiteralPath $priDest -PathType Leaf)) {
+    $objDir = Join-Path $RepoRoot "src\AdsbRadar.App\obj"
+    $priSource = Get-ChildItem -LiteralPath $objDir -Filter "*.pri" -File -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.Length -gt 0 } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if ($null -ne $priSource) {
+        Copy-Item -LiteralPath $priSource.FullName -Destination $priDest -Force
+        Write-Host "[info] resources.pri を obj から補いました: $($priSource.FullName)"
+    }
+}
+
+$assetsOutDir = Join-Path $OutputDir "Assets"
+if (-not (Test-Path -LiteralPath $assetsOutDir -PathType Container)) {
+    $assetsSrcDir = Join-Path $RepoRoot "src\AdsbRadar.App\Assets"
+    if (Test-Path -LiteralPath $assetsSrcDir -PathType Container) {
+        Copy-Item -LiteralPath $assetsSrcDir -Destination $assetsOutDir -Recurse -Force
+        Write-Host "[info] Assets をソースから補いました: $assetsSrcDir"
+    }
+}
+
+Write-Host "=== 5. publish 出力の整合性検証 ==="
+$requiredFiles = @(
+    "AdsbRadar.App.exe",
+    "AdsbRadar.App.dll",
+    "AdsbRadar.Core.dll",
+    "Microsoft.Graphics.Canvas.dll",
+    "Microsoft.UI.Xaml.dll",
+    "Microsoft.WindowsAppRuntime.dll",
+    "resources.pri"
+)
+
+foreach ($relPath in $requiredFiles) {
+    $fullPath = Join-Path $OutputDir $relPath
+    if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
+        throw "publish 出力に必須ファイルが見つかりません: $relPath ($fullPath)"
+    }
+    if ((Get-Item -LiteralPath $fullPath).Length -le 0) {
+        throw "publish 出力の必須ファイルが空です: $relPath ($fullPath)"
+    }
+}
+
+$requiredAssets = @(
+    "Assets\StoreLogo.png",
+    "Assets\Square150x150Logo.scale-200.png",
+    "Assets\Square44x44Logo.scale-200.png"
+)
+foreach ($assetRel in $requiredAssets) {
+    $assetFull = Join-Path $OutputDir $assetRel
+    if (-not (Test-Path -LiteralPath $assetFull -PathType Leaf)) {
+        throw "publish 出力に必須アセットが見つかりません: $assetRel ($assetFull)"
+    }
+}
+
+$dllCount = (Get-ChildItem -LiteralPath $OutputDir -Filter "*.dll" -File -ErrorAction SilentlyContinue | Measure-Object).Count
+Write-Host "=== 完了 ==="
+Write-Host "バージョン : $Version ($NumericVersion)"
+Write-Host "出力先     : $OutputDir"
+Write-Host "DLL 件数   : $dllCount"

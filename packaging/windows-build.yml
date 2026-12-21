@@ -1,0 +1,168 @@
+# GitHub Actions ワークフロー案: ADS-B Radar for Windows (x64 / ARM64)
+#
+# 【重要】配置先: .github/workflows/windows-build.yml
+# GitHub App の workflows 権限不足のため、本リポジトリでは packaging/windows-build.yml に
+# 案として配置しています。リポジトリ管理者が手動で .github/workflows/windows-build.yml へ配置してください。
+#
+# - 実行トリガーは手動実行（workflow_dispatch）のみ。push / pull_request では実行しません。
+# - x64（windows-latest）と arm64（windows-11-arm）の matrix（fail-fast: false）で並列ビルドし、
+#   setup.exe と .sha256 を artifact としてアップロードします。
+# - build_store_package 入力が true のときのみ Store 用バンドル（.msixupload）を生成します。
+#   実提出時は Package.appxmanifest のプレースホルダ Identity を実値へ置換してください。
+# - 注: windows-11-arm ランナーでの NSIS 導入・ビルド、および Store バンドル生成は未検証です。
+
+name: Build ADS-B Radar for Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '表示バージョン（省略時は AppRuntimeEnvironment.AppVersion を使用）'
+        required: false
+        type: string
+        default: ''
+      build_store_package:
+        description: 'Microsoft Store 用バンドル（x64|ARM64 .msixupload）も生成する'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows Installer (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            platform: x64
+            rid: win-x64
+            runner: windows-latest
+            artifact_name: AdsbRadar-Windows-x64
+          - arch: arm64
+            platform: ARM64
+            rid: win-arm64
+            runner: windows-11-arm
+            artifact_name: AdsbRadar-Windows-arm64
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Show .NET environment
+        run: dotnet --info
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          function Find-MakeNsis {
+            $cmd = Get-Command makensis.exe -ErrorAction SilentlyContinue
+            if ($cmd) { return $cmd.Source }
+            $candidates = @()
+            if (-not [string]::IsNullOrWhiteSpace(${env:ProgramFiles(x86)})) {
+              $candidates += (Join-Path ${env:ProgramFiles(x86)} "NSIS\makensis.exe")
+            }
+            if (-not [string]::IsNullOrWhiteSpace($env:ProgramFiles)) {
+              $candidates += (Join-Path $env:ProgramFiles "NSIS\makensis.exe")
+            }
+            $candidates += "C:\ProgramData\chocolatey\bin\makensis.exe"
+            if (-not [string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
+              $tempNsisDir = Join-Path $env:RUNNER_TEMP "nsis"
+              if (Test-Path $tempNsisDir) {
+                $found = Get-ChildItem -Path $tempNsisDir -Recurse -Filter "makensis.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($found) { $candidates += $found.FullName }
+              }
+            }
+            foreach ($path in $candidates) {
+              if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
+            }
+            return $null
+          }
+
+          $makensis = Find-MakeNsis
+          if (-not $makensis -and (Get-Command choco -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+            $makensis = Find-MakeNsis
+          }
+          if (-not $makensis -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+            winget install --id NSIS.NSIS --exact --silent --accept-package-agreements --accept-source-agreements
+            $makensis = Find-MakeNsis
+          }
+          if (-not $makensis) {
+            $zipPath = Join-Path $env:RUNNER_TEMP "nsis.zip"
+            $extractDir = Join-Path $env:RUNNER_TEMP "nsis"
+            if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
+            Invoke-WebRequest -Uri "https://sourceforge.net/projects/nsis/files/NSIS%203/3.11/nsis-3.11.zip/download" -OutFile $zipPath -UseBasicParsing
+            Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+            $makensis = Find-MakeNsis
+          }
+          if (-not $makensis) {
+            throw "NSIS（makensis.exe）のインストール・検出に失敗しました。"
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value (Split-Path -Path $makensis -Parent)
+          & $makensis /VERSION
+
+      - name: Run AdsbRadar.Core self-tests
+        run: dotnet run --project tests/AdsbRadar.Core.Tests/AdsbRadar.Core.Tests.csproj -c Release
+
+      - name: Build unpackaged app and NSIS installer
+        shell: powershell
+        env:
+          ADSBRADAR_VERSION: ${{ inputs.version }}
+        run: |
+          $params = @{
+            SkipTests         = $true
+            RuntimeIdentifier = '${{ matrix.rid }}'
+            Platform          = '${{ matrix.platform }}'
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:ADSBRADAR_VERSION)) {
+            $params.Version = $env:ADSBRADAR_VERSION
+          }
+          & .\packaging\build-installer.ps1 @params
+
+      - name: Upload installer exe and SHA-256 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: |
+            dist/windows/AdsbRadar-*-windows-${{ matrix.arch }}-setup.exe
+            dist/windows/AdsbRadar-*-windows-${{ matrix.arch }}-setup.exe.sha256
+          if-no-files-found: error
+
+  store-package:
+    name: Build Store Bundle (x64|ARM64)
+    if: ${{ inputs.build_store_package == true }}
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build Store msixupload bundle
+        shell: powershell
+        run: |
+          # 実提出用では Package.appxmanifest の PLACEHOLDER を実値へ置換し -AllowPlaceholderIdentity を外すこと
+          & .\packaging\build-store-package.ps1 -Platform "x64|ARM64" -SkipTests -AllowPlaceholderIdentity
+
+      - name: Upload Store bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdsbRadar-Windows-StoreBundle
+          path: |
+            dist-store/*.msixupload
+            dist-store/*.msixupload.sha256
+          if-no-files-found: error
