@@ -1,12 +1,11 @@
 # Mac 版アプリアイコン・アセット
 
-このディレクトリにはバイナリ画像（`.png` / `.icns`）をコミットしません。
+正式アイコンの原画はリポジトリ直下の `assets/icon.svg`（1024×1024）であり、`AppIcon.png` はその原画から生成して配置したものである。`.icns` はビルド生成物のためコミットしない。
 
 ## 正式アイコンの配置手順
 
 1. 正方形（推奨: **1024×1024 px**、透過または白背景）の PNG 原画を用意します。
 2. ファイル名を `AppIcon.png` として、このディレクトリ（`src/AdsbRadar.Mac/Assets/AppIcon.png`）へ配置します。
-   - `.gitignore` の対象であるため、リポジトリへコミットしない運用を既定とします。
 3. macOS 上で `./packaging/macos/build-icon.sh`（または `./packaging/macos/build-app.sh` / `./packaging/macos/build-dmg.sh`）を実行すると、`sips` と `iconutil` を使って `AppIcon.icns` が生成されます。
 
 ## 未配置時の動作
