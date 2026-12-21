@@ -45,7 +45,7 @@ ADS-B-Radar-Desktop/
 │   ├── PRIVACY.md            # プライバシーポリシー
 │   └── STORE-SUBMISSION.md   # Microsoft Store 提出準備
 ├── packaging/
-│   ├── ensure-assets.ps1     # プレースホルダロゴ PNG 生成（Windows）
+│   ├── ensure-assets.ps1     # SVG からのロゴ PNG 生成・フォールバック（Windows）
 │   ├── build-icon.ps1        # NSIS 互換 .ico 生成
 │   ├── build-msix.ps1        # 自己署名 MSIX 生成
 │   ├── build-store-package.ps1 # Store 用バンドル生成

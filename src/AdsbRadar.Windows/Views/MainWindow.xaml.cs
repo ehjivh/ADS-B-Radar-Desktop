@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
         var windowId = Win32Interop.GetWindowIdFromWindow(MainWindowHandle);
         _appWindow = AppWindow.GetFromWindowId(windowId);
         _appWindow.Title = "ADS-B Radar";
+        TrySetWindowIcon();
         _appWindow.Resize(new SizeInt32(1280, 800));
 
         _state = new AppStateController(DispatcherQueue);
@@ -108,6 +109,32 @@ public sealed partial class MainWindow : Window
         FlightDetailScreen.ApplyTheme(palette);
         AirportBoardScreen.ApplyTheme(palette);
         SettingsScreen.ApplyTheme(palette);
+    }
+
+    private void TrySetWindowIcon()
+    {
+        try
+        {
+            // unpackaged 実行時は exe 同階層（または Assets 配下）の .ico をタイトルバー・タスクバーへ適用する
+            // MSIX 実行時は .ico を同梱せずマニフェストの PNG アイコンが使われるためスキップされる
+            string[] candidates =
+            [
+                Path.Combine(AppContext.BaseDirectory, "AdsbRadar.ico"),
+                Path.Combine(AppContext.BaseDirectory, "Assets", "AdsbRadar.ico"),
+            ];
+            foreach (var icoPath in candidates)
+            {
+                if (File.Exists(icoPath))
+                {
+                    _appWindow.SetIcon(icoPath);
+                    break;
+                }
+            }
+        }
+        catch
+        {
+            // アイコン設定非対応環境では exe 埋め込みまたは既定アイコンのまま継続する
+        }
     }
 
     private void ApplyTitleBarColors(ThemePalette palette)

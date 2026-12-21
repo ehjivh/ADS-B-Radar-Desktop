@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace AdsbRadar.Core.History;
 
 /// <summary>
@@ -14,6 +16,12 @@ public sealed record HistorySample(
 /// スパークライン描画用の 1 頂点。
 /// </summary>
 public readonly record struct SparklinePoint(int X, int Y);
+
+/// <summary>
+/// 高度履歴グラフの軸目盛り 1 件。
+/// Ratio は 0.0〜1.0（Y 軸は上端 0.0・下端 1.0、X 軸は左端 0.0・右端 1.0）。
+/// </summary>
+public readonly record struct SparklineAxisTick(double Ratio, string Label);
 
 /// <summary>
 /// 高度履歴スパークラインの計算結果。欠測区間は Segments の分割で表現し、補間しない。
@@ -232,6 +240,195 @@ public sealed class AircraftHistoryBuffer
         }
 
         return new AltitudeSparkline(segments, minAlt, maxAlt, axisMin, axisMax, t0, t1);
+    }
+
+    /// <summary>
+    /// Y 軸（高度 ft）の切りのよい目盛り一覧を計算する。
+    /// Ratio は上端 0.0〜下端 1.0 の正規化位置。
+    /// </summary>
+    public static IReadOnlyList<SparklineAxisTick> BuildAltitudeAxisTicks(
+        double axisMinFt,
+        double axisMaxFt,
+        double? minDataAltFt = null)
+    {
+        if (!double.IsFinite(axisMinFt) || !double.IsFinite(axisMaxFt) || axisMaxFt <= axisMinFt)
+        {
+            return [];
+        }
+
+        double[] niceSteps = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000];
+        bool preferNonNeg = !minDataAltFt.HasValue || minDataAltFt.Value >= 0.0;
+
+        List<double> Collect(double step, bool nonNegativeOnly)
+        {
+            var list = new List<double>();
+            double first = Math.Ceiling(axisMinFt / step) * step;
+            for (double v = first; v <= axisMaxFt + step * 1e-6; v += step)
+            {
+                double normalized = Math.Abs(v) < 1e-9 ? 0.0 : v;
+                if (nonNegativeOnly && normalized < 0.0)
+                {
+                    continue;
+                }
+
+                list.Add(normalized);
+                if (list.Count >= 20)
+                {
+                    break;
+                }
+            }
+
+            return list;
+        }
+
+        List<double>? chosen = null;
+
+        if (preferNonNeg)
+        {
+            foreach (var step in niceSteps)
+            {
+                var candidate = Collect(step, nonNegativeOnly: true);
+                if (candidate.Count is >= 3 and <= 4)
+                {
+                    chosen = candidate;
+                    break;
+                }
+            }
+
+            if (chosen is null)
+            {
+                foreach (var step in niceSteps)
+                {
+                    var candidate = Collect(step, nonNegativeOnly: true);
+                    if (candidate.Count is >= 2 and <= 5)
+                    {
+                        chosen = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (chosen is null)
+        {
+            foreach (var step in niceSteps)
+            {
+                var candidate = Collect(step, nonNegativeOnly: false);
+                if (candidate.Count is >= 2 and <= 5)
+                {
+                    chosen = candidate;
+                    break;
+                }
+            }
+        }
+
+        if (chosen is null)
+        {
+            chosen = [axisMinFt, (axisMinFt + axisMaxFt) / 2.0, axisMaxFt];
+        }
+
+        double span = axisMaxFt - axisMinFt;
+        var ticks = new List<SparklineAxisTick>(chosen.Count);
+        foreach (var v in chosen)
+        {
+            double ratio = Math.Clamp((axisMaxFt - v) / span, 0.0, 1.0);
+            string label = string.Format(CultureInfo.InvariantCulture, "{0:N0} ft", (int)Math.Round(v));
+            ticks.Add(new SparklineAxisTick(ratio, label));
+        }
+
+        return ticks;
+    }
+
+    /// <summary>
+    /// X 軸（時刻）の切りのよい目盛り一覧をローカル時刻基準で計算する。
+    /// Ratio は左端 0.0〜右端 1.0 の正規化位置。
+    /// </summary>
+    public static IReadOnlyList<SparklineAxisTick> BuildTimeAxisTicks(
+        long startEpochSeconds,
+        long endEpochSeconds,
+        TimeSpan localOffset,
+        int maxTicks = 5)
+    {
+        maxTicks = Math.Clamp(maxTicks, 2, 8);
+
+        static string FormatTime(long epochSeconds, TimeSpan offset, bool includeSeconds) =>
+            DateTimeOffset.FromUnixTimeSeconds(epochSeconds)
+                .ToOffset(offset)
+                .ToString(includeSeconds ? "HH:mm:ss" : "HH:mm", CultureInfo.InvariantCulture);
+
+        if (endEpochSeconds <= startEpochSeconds)
+        {
+            return [new SparklineAxisTick(0.5, FormatTime(endEpochSeconds, localOffset, includeSeconds: false))];
+        }
+
+        long tSpan = endEpochSeconds - startEpochSeconds;
+        long offsetSec = (long)localOffset.TotalSeconds;
+        long localStart = startEpochSeconds + offsetSec;
+        long localEnd = endEpochSeconds + offsetSec;
+        long[] niceSteps = [10, 15, 30, 60, 120, 300, 600, 900];
+
+        List<long> Collect(long step)
+        {
+            var list = new List<long>();
+            long firstLocal = (long)Math.Ceiling(localStart / (double)step) * step;
+            for (long lt = firstLocal; lt <= localEnd; lt += step)
+            {
+                list.Add(lt - offsetSec);
+                if (list.Count >= 20)
+                {
+                    break;
+                }
+            }
+
+            return list;
+        }
+
+        List<long>? chosen = null;
+        long chosenStep = 0;
+
+        if (maxTicks >= 3)
+        {
+            foreach (var step in niceSteps)
+            {
+                var candidate = Collect(step);
+                if (candidate.Count >= 3 && candidate.Count <= maxTicks)
+                {
+                    chosen = candidate;
+                    chosenStep = step;
+                    break;
+                }
+            }
+        }
+
+        if (chosen is null)
+        {
+            foreach (var step in niceSteps)
+            {
+                var candidate = Collect(step);
+                if (candidate.Count >= 2 && candidate.Count <= maxTicks)
+                {
+                    chosen = candidate;
+                    chosenStep = step;
+                    break;
+                }
+            }
+        }
+
+        if (chosen is null)
+        {
+            chosen = [startEpochSeconds, endEpochSeconds];
+            chosenStep = 0;
+        }
+
+        bool includeSeconds = chosenStep < 60;
+        var ticks = new List<SparklineAxisTick>(chosen.Count);
+        foreach (var ts in chosen)
+        {
+            double ratio = Math.Clamp((ts - startEpochSeconds) / (double)tSpan, 0.0, 1.0);
+            ticks.Add(new SparklineAxisTick(ratio, FormatTime(ts, localOffset, includeSeconds)));
+        }
+
+        return ticks;
     }
 
     private void EvictOldestAircraft()

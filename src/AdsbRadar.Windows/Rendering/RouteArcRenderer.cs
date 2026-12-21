@@ -29,8 +29,7 @@ public static class RouteArcRenderer
         try
         {
             float cornerRadius = (float)ThemePalette.CornerRadiusPx;
-            ds.FillRoundedRectangle(0.5f, 0.5f, width - 1f, height - 1f, cornerRadius, cornerRadius, palette.Surface);
-            ds.DrawRoundedRectangle(0.5f, 0.5f, width - 1f, height - 1f, cornerRadius, cornerRadius, palette.Divider, 1.0f);
+            ds.FillRoundedRectangle(0f, 0f, width, height, cornerRadius, cornerRadius, palette.Surface);
 
             float padX = 24f;
             float leftX = padX + 20f;

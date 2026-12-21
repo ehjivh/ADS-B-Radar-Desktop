@@ -37,16 +37,15 @@ public sealed class RouteArcControl : Control
         {
             var palette = _palette;
             var surfaceBrush = new SolidColorBrush(palette.Surface);
-            var framePen = new Pen(new SolidColorBrush(palette.Divider), 1.0);
             var accentBrush = new SolidColorBrush(palette.Accent);
             var fgBrush = new SolidColorBrush(palette.Foreground);
             var mutedBrush = new SolidColorBrush(palette.MutedText);
 
             var card = new RoundedRect(
-                new Rect(0.5, 0.5, width - 1.0, height - 1.0),
+                new Rect(0.0, 0.0, width, height),
                 ThemePalette.CornerRadiusPx,
                 ThemePalette.CornerRadiusPx);
-            context.DrawRectangle(surfaceBrush, framePen, card);
+            context.DrawRectangle(surfaceBrush, null, card);
 
             double padX = 24.0;
             double leftX = padX + 20.0;

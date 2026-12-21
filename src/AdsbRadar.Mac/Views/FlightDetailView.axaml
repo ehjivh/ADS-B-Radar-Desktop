@@ -19,8 +19,8 @@
         <ScrollViewer x:Name="ContentScroll" Grid.Row="2" IsVisible="False" VerticalScrollBarVisibility="Auto">
             <Grid Margin="20,16" ColumnDefinitions="1.15*,*" ColumnSpacing="28">
 
-                <!-- 左カラム：13 行一覧（角丸6pxカード・1px区切り線、ゼブラなし、省略記号切り詰めなし） -->
-                <Border x:Name="DetailCard" Grid.Column="0" CornerRadius="6" BorderThickness="1"
+                <!-- 左カラム：13 行一覧（角丸6pxカード・外枠線なし・1px区切り線、ゼブラなし、省略記号切り詰めなし） -->
+                <Border x:Name="DetailCard" Grid.Column="0" CornerRadius="6" BorderThickness="0"
                         Padding="14,4" VerticalAlignment="Top">
                     <StackPanel Spacing="0">
                         <Border Padding="4,10">

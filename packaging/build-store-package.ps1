@@ -53,7 +53,7 @@ $PrimaryPlatform = $TargetPlatforms[0]
 $DistDir = Join-Path $RepoRoot "dist-store"
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
-Write-Host "=== 1. プレースホルダ画像の確認・生成 ==="
+Write-Host "=== 1. アセット画像の確認・生成 ==="
 & (Join-Path $PSScriptRoot "ensure-assets.ps1")
 
 if (-not $SkipTests) {

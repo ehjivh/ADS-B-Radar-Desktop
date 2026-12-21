@@ -33,7 +33,6 @@ public partial class FlightDetailView : UserControl
         HeaderBorder.Background = palette.SurfaceBrush;
         HeaderDivider.Background = palette.DividerBrush;
         DetailCard.Background = palette.SurfaceBrush;
-        DetailCard.BorderBrush = palette.DividerBrush;
         ActionTopDivider.Background = palette.DividerBrush;
         ActionBarBorder.Background = palette.SurfaceBrush;
         RightSectionDiv.Background = palette.DividerBrush;

@@ -206,6 +206,19 @@ public partial class SettingsView : UserControl
         SelectSubTab(idx);
     }
 
+    private void OnTabHostSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is not Grid host || host.Children.Count == 0) return;
+        if (host.Children[0] is not Control content) return;
+        double available = e.NewSize.Width;
+        if (available <= 0 || double.IsNaN(available) || double.IsInfinity(available)) return;
+        double targetWidth = Math.Min(920.0, available);
+        if (double.IsNaN(content.Width) || Math.Abs(content.Width - targetWidth) > 0.5)
+        {
+            content.Width = targetWidth;
+        }
+    }
+
     // --- タブ 1 ---
 
     private void OnToggleWriteBackRangeClick(object? sender, RoutedEventArgs e)

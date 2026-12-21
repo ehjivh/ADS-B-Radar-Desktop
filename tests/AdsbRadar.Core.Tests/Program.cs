@@ -522,6 +522,58 @@ internal static class Program
             TestRunner.AssertEqual(flat.Segments[0][0].Y, 25, "flat centered");
         });
 
+        t.Run("機体履歴: 高度Y軸・時刻X軸の目盛り計算", () =>
+        {
+            // 通常幅（8,800〜11,200 ft）
+            var yNormal = AircraftHistoryBuffer.BuildAltitudeAxisTicks(8800, 11200, minDataAltFt: 9000);
+            TestRunner.Assert(yNormal.Count is >= 3 and <= 4, $"y normal count: {yNormal.Count}");
+            TestRunner.Assert(yNormal.All(tick => tick.Label.EndsWith(" ft", StringComparison.Ordinal)), "y normal unit");
+            TestRunner.Assert(yNormal.All(tick => tick.Ratio >= 0.0 && tick.Ratio <= 1.0), "y normal ratio bounds");
+            TestRunner.Assert(yNormal[0].Ratio > yNormal[^1].Ratio, "y ticks ordered low to high (top ratio smaller)");
+
+            // 最小幅 1,000 ft（7,025〜8,025 ft）
+            var yNarrow = AircraftHistoryBuffer.BuildAltitudeAxisTicks(7025, 8025, minDataAltFt: 7475);
+            TestRunner.Assert(yNarrow.Count is >= 2 and <= 5, $"y narrow count: {yNarrow.Count}");
+            TestRunner.Assert(yNarrow.All(tick => tick.Ratio >= 0.0 && tick.Ratio <= 1.0), "y narrow ratio bounds");
+
+            // 0 ft 付近では負値目盛りを抑制する
+            var yNearZero = AircraftHistoryBuffer.BuildAltitudeAxisTicks(-400, 600, minDataAltFt: 100);
+            TestRunner.Assert(yNearZero.Count >= 2, $"y near zero count: {yNearZero.Count}");
+            TestRunner.Assert(yNearZero.All(tick => !tick.Label.StartsWith("-", StringComparison.Ordinal)), "y near zero suppresses negative");
+
+            // 非有限・逆転入力は空
+            TestRunner.AssertEqual(AircraftHistoryBuffer.BuildAltitudeAxisTicks(double.NaN, 1000).Count, 0, "y NaN empty");
+            TestRunner.AssertEqual(AircraftHistoryBuffer.BuildAltitudeAxisTicks(1000, 1000).Count, 0, "y equal empty");
+
+            // 30 分幅（HH:mm 目盛り、UTC+09:00）
+            var jst = TimeSpan.FromHours(9);
+            long tStart = new DateTimeOffset(2026, 12, 22, 10, 0, 0, jst).ToUnixTimeSeconds();
+            long tEnd = tStart + 1800;
+            var x30m = AircraftHistoryBuffer.BuildTimeAxisTicks(tStart, tEnd, jst, maxTicks: 5);
+            TestRunner.Assert(x30m.Count is >= 3 and <= 5, $"x 30m count: {x30m.Count}");
+            TestRunner.Assert(x30m.All(tick => tick.Label.Length == 5 && tick.Label[2] == ':'), "x 30m HH:mm format");
+            TestRunner.AssertEqual(x30m[0].Label, "10:00", "x 30m first");
+            TestRunner.AssertEqual(x30m[^1].Label, "10:30", "x 30m last");
+
+            // 短時間 40 秒幅（HH:mm:ss 目盛り）
+            var x40s = AircraftHistoryBuffer.BuildTimeAxisTicks(tStart, tStart + 40, jst, maxTicks: 5);
+            TestRunner.Assert(x40s.Count is >= 2 and <= 5, $"x 40s count: {x40s.Count}");
+            TestRunner.Assert(x40s.All(tick => tick.Label.Length == 8 && tick.Label[2] == ':' && tick.Label[5] == ':'), "x 40s HH:mm:ss format");
+
+            // 単一点は中央配置（Ratio 0.5）
+            var xSingle = AircraftHistoryBuffer.BuildTimeAxisTicks(tEnd, tEnd, jst, maxTicks: 5);
+            TestRunner.AssertEqual(xSingle.Count, 1, "x single count");
+            TestRunner.AssertEqual(xSingle[0].Ratio, 0.5, "x single centered");
+            TestRunner.AssertEqual(xSingle[0].Label, "10:30", "x single label");
+
+            // 端数タイムゾーン（UTC+05:30）での目盛り境界整合
+            var ist = TimeSpan.FromMinutes(330);
+            long istStart = new DateTimeOffset(2026, 12, 22, 10, 0, 0, ist).ToUnixTimeSeconds();
+            var xIst = AircraftHistoryBuffer.BuildTimeAxisTicks(istStart, istStart + 1800, ist, maxTicks: 5);
+            TestRunner.AssertEqual(xIst[0].Label, "10:00", "x IST aligned start");
+            TestRunner.AssertEqual(xIst[^1].Label, "10:30", "x IST aligned end");
+        });
+
         // ------------------------------------------------------------------
         // 8. adsbdb 推定経路
         // ------------------------------------------------------------------

@@ -90,36 +90,62 @@ if (Test-Path -LiteralPath $OutputDir) {
 }
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 
-Write-Host "=== 4. dotnet publish (unpackaged / $Configuration / $RuntimeIdentifier / v$Version) ==="
-$publishArgs = @(
-    "publish", $AppProj,
-    "-c", $Configuration,
-    "-r", $RuntimeIdentifier,
-    "--self-contained", "true",
-    "-p:Platform=$Platform",
-    "-p:WindowsPackageType=None",
-    "-p:WindowsAppSDKSelfContained=true",
-    "-p:SelfContained=true",
-    "-p:EnableMsixTooling=true",
-    "-p:GenerateAppxPackageOnBuild=false",
-    "-p:AppxPackage=false",
-    "-p:AppxPackageSigningEnabled=false",
-    "-p:PublishSingleFile=false",
-    "-p:Version=$Version",
-    "-p:AssemblyVersion=$NumericVersion",
-    "-p:FileVersion=$NumericVersion",
-    "-p:InformationalVersion=$Version",
-    "-o", $OutputDir
-)
+$TempIconPath = ""
+$EffectiveIconPath = ""
+try {
+    if (-not [string]::IsNullOrWhiteSpace($IconPath) -and (Test-Path -LiteralPath $IconPath -PathType Leaf)) {
+        $EffectiveIconPath = (Resolve-Path -LiteralPath $IconPath).Path
+    }
+    elseif (-not $SkipAssets) {
+        $TempIconPath = Join-Path ([System.IO.Path]::GetTempPath()) ("adsbradar-icon-" + [Guid]::NewGuid().ToString("N") + ".ico")
+        $buildIconScript = Join-Path $PSScriptRoot "build-icon.ps1"
+        & $buildIconScript -OutputIco $TempIconPath
+        if (Test-Path -LiteralPath $TempIconPath -PathType Leaf) {
+            $EffectiveIconPath = $TempIconPath
+        }
+    }
 
-if (-not [string]::IsNullOrWhiteSpace($IconPath) -and (Test-Path -LiteralPath $IconPath -PathType Leaf)) {
-    $resolvedIcon = (Resolve-Path -LiteralPath $IconPath).Path
-    $publishArgs += "-p:ApplicationIcon=$resolvedIcon"
-    Write-Host "[info] ApplicationIcon を適用: $resolvedIcon"
+    Write-Host "=== 4. dotnet publish (unpackaged / $Configuration / $RuntimeIdentifier / v$Version) ==="
+    $publishArgs = @(
+        "publish", $AppProj,
+        "-c", $Configuration,
+        "-r", $RuntimeIdentifier,
+        "--self-contained", "true",
+        "-p:Platform=$Platform",
+        "-p:WindowsPackageType=None",
+        "-p:WindowsAppSDKSelfContained=true",
+        "-p:SelfContained=true",
+        "-p:EnableMsixTooling=true",
+        "-p:GenerateAppxPackageOnBuild=false",
+        "-p:AppxPackage=false",
+        "-p:AppxPackageSigningEnabled=false",
+        "-p:PublishSingleFile=false",
+        "-p:Version=$Version",
+        "-p:AssemblyVersion=$NumericVersion",
+        "-p:FileVersion=$NumericVersion",
+        "-p:InformationalVersion=$Version",
+        "-o", $OutputDir
+    )
+
+    if (-not [string]::IsNullOrWhiteSpace($EffectiveIconPath)) {
+        $publishArgs += "-p:ApplicationIcon=$EffectiveIconPath"
+        Write-Host "[info] ApplicationIcon を適用: $EffectiveIconPath"
+    }
+
+    & dotnet @publishArgs
+    if ($LASTEXITCODE -ne 0) { throw "unpackaged publish に失敗しました" }
+
+    # 単体 unpackaged 実行でも MainWindow の AppWindow.SetIcon が参照できるよう AdsbRadar.ico を配置する
+    if (-not [string]::IsNullOrWhiteSpace($EffectiveIconPath) -and (Test-Path -LiteralPath $EffectiveIconPath -PathType Leaf)) {
+        Copy-Item -LiteralPath $EffectiveIconPath -Destination (Join-Path $OutputDir "AdsbRadar.ico") -Force
+        Write-Host "[info] AdsbRadar.ico を出力先へ配置しました: $(Join-Path $OutputDir "AdsbRadar.ico")"
+    }
 }
-
-& dotnet @publishArgs
-if ($LASTEXITCODE -ne 0) { throw "unpackaged publish に失敗しました" }
+finally {
+    if (-not [string]::IsNullOrWhiteSpace($TempIconPath) -and (Test-Path -LiteralPath $TempIconPath)) {
+        Remove-Item -LiteralPath $TempIconPath -Force -ErrorAction SilentlyContinue
+    }
+}
 
 # unpackaged 実行時、WinUI は exe と同フォルダの resources.pri から XAML を解決する。
 # publish 出力の resources.pri は Windows App SDK 側の小さい pri で上書きされている場合があり、

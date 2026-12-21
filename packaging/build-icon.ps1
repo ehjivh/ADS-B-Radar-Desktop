@@ -5,7 +5,8 @@
     NSIS 3 の MUI_ICON / MUI_UNICON は PNG 圧縮された ICO レイヤーでリソースエラーを
     起こすことがあるため、16/24/32/48/64/128/256 px の全レイヤーを非圧縮 32-bit BGRA
     BMP/DIB 形式（BITMAPINFOHEADER + ボトムアップ BGRA + 1-bit AND マスク）で出力する。
-    原画 PNG が存在しない場合は ensure-assets.ps1 でプレースホルダを自動生成してから利用する。
+    原画 PNG が存在しない場合は ensure-assets.ps1 で assets/icon.svg から PNG を自動生成
+    （SVG 変換に失敗した場合のみモノクロ・プレースホルダへフォールバック）してから利用する。
 #>
 param(
     [string]$SourcePng = "",

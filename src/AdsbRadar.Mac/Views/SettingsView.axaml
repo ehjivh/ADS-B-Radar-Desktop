@@ -30,8 +30,14 @@
         <Border x:Name="SubTabDivider" Grid.Row="3" Background="#D8D2C0" />
 
         <!-- タブ 1: 空域・表示 -->
-        <ScrollViewer x:Name="Tab1Panel" Grid.Row="4" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="22,14" MaxWidth="920" HorizontalAlignment="Stretch" Spacing="0">
+        <ScrollViewer x:Name="Tab1Panel" Grid.Row="4"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalContentAlignment="Stretch"
+                      VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="Tab1Host" HorizontalAlignment="Stretch" SizeChanged="OnTabHostSizeChanged">
+                <Border x:Name="Tab1Content" Padding="22,14" MaxWidth="920"
+                        HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <StackPanel Spacing="0">
                 <TextBlock x:Name="SecAirspace" Text="空域" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
                 <Border x:Name="SecAirspaceLine" Height="1" Background="#D8D2C0" />
 
@@ -159,12 +165,20 @@
                     </Grid>
                 </Border>
                 <Border x:Name="T1D12" Height="1" Background="#D8D2C0" />
-            </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </ScrollViewer>
 
         <!-- タブ 2: 取得 -->
-        <ScrollViewer x:Name="Tab2Panel" Grid.Row="4" IsVisible="False" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="22,14" MaxWidth="920" HorizontalAlignment="Stretch" Spacing="0">
+        <ScrollViewer x:Name="Tab2Panel" Grid.Row="4" IsVisible="False"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalContentAlignment="Stretch"
+                      VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="Tab2Host" HorizontalAlignment="Stretch" SizeChanged="OnTabHostSizeChanged">
+                <Border x:Name="Tab2Content" Padding="22,14" MaxWidth="920"
+                        HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <StackPanel Spacing="0">
                 <TextBlock x:Name="SecPolling" Text="取得設定" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
                 <Border x:Name="SecPollingLine" Height="1" Background="#D8D2C0" />
 
@@ -240,12 +254,20 @@
                 <TextBlock x:Name="AirLabsPrivacyNote"
                            Text="API キーは macOS キーチェーン（/usr/bin/security 経由）へ保存され、画面表示・ログ・バックアップには含めません。"
                            FontSize="12.5" TextWrapping="Wrap" Margin="8,14,0,0" />
-            </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </ScrollViewer>
 
         <!-- タブ 3: 地図・キャッシュ・情報 -->
-        <ScrollViewer x:Name="Tab3Panel" Grid.Row="4" IsVisible="False" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="22,14" MaxWidth="920" HorizontalAlignment="Stretch" Spacing="0">
+        <ScrollViewer x:Name="Tab3Panel" Grid.Row="4" IsVisible="False"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalContentAlignment="Stretch"
+                      VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="Tab3Host" HorizontalAlignment="Stretch" SizeChanged="OnTabHostSizeChanged">
+                <Border x:Name="Tab3Content" Padding="22,14" MaxWidth="920"
+                        HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <StackPanel Spacing="0">
                 <TextBlock x:Name="SecMapCache" Text="地図・キャッシュ" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
                 <Border x:Name="SecMapCacheLine" Height="1" Background="#D8D2C0" />
 
@@ -362,7 +384,9 @@
                     </Grid>
                 </Border>
                 <Border x:Name="T3D7" Height="1" Background="#D8D2C0" />
-            </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>
