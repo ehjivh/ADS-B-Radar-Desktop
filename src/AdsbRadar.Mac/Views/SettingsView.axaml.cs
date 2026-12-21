@@ -905,8 +905,8 @@ public partial class SettingsView : UserControl
             + "表示は遅延・欠測・推定を含み、航空管制・航法・安全判断には使用できません。\n\n"
             + "【主な外部データ出典】\n"
             + "・地図：国土地理院 最適化ベクトルタイル（抽出・簡略化・投影変換の加工表示）\n"
-            + "・航空機：adsb.fi Open Data（座標は小数第3位に丸めて問い合わせ）\n"
-            + "・推定経路：adsbdb.com（コールサインからの推定・10分メモリキャッシュ）\n"
+            + "・航空機：adsb.fi Open Data https://adsb.fi/（座標は小数第3位に丸めて問い合わせ）\n"
+            + "・推定経路：adsbdb.com（路線データ：David Taylor / Jim Mason。コールサインからの推定・10分メモリキャッシュ）\n"
             + "・空港発着：AirLabs Flight Schedules API（利用者自身のキー使用時のみ）\n"
             + "・空港・滑走路：OurAirports（パブリックドメイン）\n\n"
             + "詳細はリポジトリ直下の NOTICE.md を参照してください。";

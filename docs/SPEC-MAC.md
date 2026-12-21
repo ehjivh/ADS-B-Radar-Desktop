@@ -36,4 +36,4 @@ Mac 版は `AdsbRadar.Core` を Windows 版と共有し、UI・描画・OS 連�
 
 ## 4. 出典と利用条件
 
-外部データ出典の利用条件および提出・公開前の再確認事項は [SPEC-WINDOWS.md](SPEC-WINDOWS.md#6-出典と利用条件提出前再確認欄) および [NOTICE.md](../NOTICE.md) と共通である。未確認の条件は確定扱いとしない。
+外部データ出典の利用条件および提出・公開前の再確認事項は [SPEC-WINDOWS.md](SPEC-WINDOWS.md#6-出典と利用条件提出前再確認欄) および [NOTICE.md](../NOTICE.md) と共通である。2026-12-21 に確認済みであり、条件明記のもとで公開する。
