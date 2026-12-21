@@ -1,0 +1,45 @@
+# ビルド成果物・IDE設定
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
+
+# macOS
+.DS_Store
+
+# パッケージング成果物（Windows / Mac）
+AppPackages/
+BundleArtifacts/
+dist/
+*.msix
+*.msixbundle
+*.msixupload
+*.appx
+*.appxbundle
+*.appxupload
+*.appinstaller
+*.dmg
+*.app/
+
+# 証明書・秘密鍵
+*.pfx
+*.cer
+*.p12
+*.key
+
+# 資格情報・利用者設定・キャッシュ・生成データ
+airlabs_key.txt
+airports_jp.json
+airports.csv
+runways.csv
+profiles.json
+*.adst
+*.adbg
+*.pbf
+tiles/
+backgrounds/
