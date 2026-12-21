@@ -4,7 +4,7 @@
     すでに正式アイコンが配置されている場合は上書きしない。
 #>
 param(
-    [string]$AssetsDir = (Join-Path $PSScriptRoot "..\src\AdsbRadar.App\Assets")
+    [string]$AssetsDir = (Join-Path $PSScriptRoot "..\src\AdsbRadar.Windows\Assets")
 )
 
 $ErrorActionPreference = "Stop"

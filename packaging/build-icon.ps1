@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
 if ([string]::IsNullOrWhiteSpace($SourcePng)) {
-    $defaultPng = Join-Path $RepoRoot "src\AdsbRadar.App\Assets\Square150x150Logo.scale-200.png"
+    $defaultPng = Join-Path $RepoRoot "src\AdsbRadar.Windows\Assets\Square150x150Logo.scale-200.png"
     if (-not (Test-Path -LiteralPath $defaultPng -PathType Leaf)) {
         & (Join-Path $PSScriptRoot "ensure-assets.ps1")
     }

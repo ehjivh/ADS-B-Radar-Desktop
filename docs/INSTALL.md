@@ -38,7 +38,7 @@ Windows の「設定」→「アプリ」→「インストールされている
 3. 管理者 PowerShell で信頼されたルート証明機関へ登録する（実機検証用途に限定）：
    ```powershell
    Import-Certificate -FilePath .\AdsbRadarWindows.cer -CertStoreLocation Cert:\LocalMachine\Root
-   Add-AppxPackage -Path .\AdsbRadar.App_0.1.0.0_x64.msix
+   Add-AppxPackage -Path .\AdsbRadar.Windows_0.1.0.0_x64.msix
    ```
 4. 検証終了後は、アプリをアンインストールしたうえで登録した証明書も「証明書の管理」から削除すること。
 

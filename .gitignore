@@ -28,8 +28,8 @@ dist-store/
 *.app/
 
 # 自動生成・ローカル配置のアプリアイコン・アセット
-src/AdsbRadar.App/Assets/*.ico
-!src/AdsbRadar.App/Assets/README.md
+src/AdsbRadar.Windows/Assets/*.ico
+!src/AdsbRadar.Windows/Assets/README.md
 src/AdsbRadar.Mac/Assets/*.icns
 !src/AdsbRadar.Mac/Assets/README.md
 

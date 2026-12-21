@@ -3,7 +3,7 @@
 ## 1. アプリ名予約・Identity 置換
 
 - Partner Center でアプリ名 **`ADS-B Radar`** の予約を試みる（取得できない場合は **`ADS-B Radar for Windows`** を候補とする）。
-- `src/AdsbRadar.App/Package.appxmanifest` の以下プレースホルダを、Partner Center の「アプリ ID 管理」に表示される実値へ置き換える。**プレースホルダのままでは `build-store-package.ps1` がエラー停止する。**
+- `src/AdsbRadar.Windows/Package.appxmanifest` の以下プレースホルダを、Partner Center の「アプリ ID 管理」に表示される実値へ置き換える。**プレースホルダのままでは `build-store-package.ps1` がエラー停止する。**
   - `Identity/@Name`（現在 `PLACEHOLDER.AdsbRadar`）
   - `Identity/@Publisher`（現在 `CN=PLACEHOLDER-PUBLISHER`）
   - `Properties/PublisherDisplayName`（現在 `PLACEHOLDER`）
@@ -47,6 +47,6 @@ Store 説明文へそのまま入れる条件文：
 ## 6. プライバシーポリシー・掲載素材・審査メモ
 
 - [ ] `docs/PRIVACY.md` の公開 URL（GitHub Pages 等）を用意し Partner Center へ登録する。
-- [ ] `src/AdsbRadar.App/Assets/` へ正式アイコン（プレースホルダではないもの）を配置し、Store 用スクリーンショットを用意する。
+- [ ] `src/AdsbRadar.Windows/Assets/` へ正式アイコン（プレースホルダではないもの）を配置し、Store 用スクリーンショットを用意する。
 - [ ] Store 説明文へ「個人利用向け・商用および施設での公開展示不可」「航空管制・航法・安全判断への利用不可」「データセットは同梱せず利用者が取得」「AirLabs 発着表は利用者自身の API キーが必要（未設定時は近傍推定を表示）」を明記する。
 - [ ] 審査メモ（Certification Notes）へ、API キー無しでもレーダー・便詳細・空港近傍推定が動作する旨と、初期状態では地図タイル未取得のため設定画面の「地図タイルの更新」から取得する手順を記載する。

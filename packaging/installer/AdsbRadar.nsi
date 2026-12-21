@@ -22,7 +22,7 @@ SetCompressor /SOLID lzma
   !define APP_PUBLISHER "Tatsuki Yonezawa"
 !endif
 !ifndef APP_EXE
-  !define APP_EXE "AdsbRadar.App.exe"
+  !define APP_EXE "AdsbRadar.Windows.exe"
 !endif
 !ifndef APP_URL
   !define APP_URL "https://github.com/ehjivh/ADS-B-Radar-Desktop"
@@ -189,7 +189,7 @@ Section "Uninstall"
     !include "${UNINSTALL_FILES_NSH}"
   !else
     Delete "$INSTDIR\${APP_EXE}"
-    Delete "$INSTDIR\AdsbRadar.App.dll"
+    Delete "$INSTDIR\AdsbRadar.Windows.dll"
     Delete "$INSTDIR\AdsbRadar.Core.dll"
     Delete "$INSTDIR\resources.pri"
     RMDir /r "$INSTDIR\Assets"

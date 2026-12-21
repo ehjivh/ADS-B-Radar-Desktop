@@ -27,7 +27,7 @@ $Platform = switch ($Platform.ToLowerInvariant()) {
 $RuntimeIdentifier = "win-" + $Platform.ToLowerInvariant()
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $DistDir = Join-Path $RepoRoot "dist"
-$ManifestPath = Join-Path $RepoRoot "src\AdsbRadar.App\Package.appxmanifest"
+$ManifestPath = Join-Path $RepoRoot "src\AdsbRadar.Windows\Package.appxmanifest"
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
 Write-Host "=== 1. プレースホルダ画像の確認・生成 ==="
@@ -66,7 +66,7 @@ if ([string]::IsNullOrEmpty($PfxPath) -and $CreateSelfSignedCert) {
 }
 
 Write-Host "=== 4. MSIX パッケージのビルド ($Configuration / $Platform / $RuntimeIdentifier) ==="
-$AppProj = Join-Path $RepoRoot "src\AdsbRadar.App\AdsbRadar.App.csproj"
+$AppProj = Join-Path $RepoRoot "src\AdsbRadar.Windows\AdsbRadar.Windows.csproj"
 dotnet restore $AppProj -r $RuntimeIdentifier
 if ($LASTEXITCODE -ne 0) { throw "restore に失敗しました" }
 

@@ -7,7 +7,7 @@
 ## 現在の実装状況
 
 - **Phase 0 + Phase 1（Core・自己テスト・仕様）**：実装済み。
-- **Phase 2（Windows 版 WinUI 3 + Win2D・パッケージング・ドキュメント）**：`src/AdsbRadar.App/`、`packaging/`、`docs/` に実装済み。ただし Linux 環境で作成したため、.NET 11 / WinUI 3 のビルド、自己テスト実行、Win2D 実機描画、外部 API 実通信、MSIX / NSIS / Store バンドル生成、ARM64 動作確認は **未検証** である。
+- **Phase 2（Windows 版 WinUI 3 + Win2D・パッケージング・ドキュメント）**：`src/AdsbRadar.Windows/`、`packaging/`、`docs/` に実装済み。ただし Linux 環境で作成したため、.NET 11 / WinUI 3 のビルド、自己テスト実行、Win2D 実機描画、外部 API 実通信、MSIX / NSIS / Store バンドル生成、ARM64 動作確認は **未検証** である。
 - **Phase 3（Mac 版 Avalonia + Skia・パッケージング・統合 CI 案）**：`src/AdsbRadar.Mac/`、`packaging/macos/`、`packaging/release-build-all.yml` に実装済み。ただし Linux 環境で作成したため、.NET 11 / Avalonia 12.2.1 のビルド、自己テスト実行、macOS 実機描画・キーチェーン連携・外部 API 実通信・DMG 生成・ad-hoc 署名検証・CI 実行は **未検証** である。
 - **CI ワークフロー配置**：GitHub App の `workflows` 権限不足のため、各ワークフロー案は `packaging/` 配下（`windows-build.yml`、`macos/macos-build.yml`、`release-build-all.yml`）に置いている。`.github/workflows/` への配置は管理者の手動作業とする。
 
@@ -63,7 +63,7 @@ ADS-B-Radar-Desktop/
 │       └── RELEASE-MAC.md    # Mac ビルド・配布・Gatekeeper 手順
 ├── src/
 │   ├── AdsbRadar.Core/       # net11.0 共通ライブラリ（外部 NuGet なし）
-│   ├── AdsbRadar.App/        # Windows 版 WinUI 3 + Win2D アプリ
+│   ├── AdsbRadar.Windows/        # Windows 版 WinUI 3 + Win2D アプリ
 │   └── AdsbRadar.Mac/        # Mac 版 Avalonia + Skia アプリ
 ├── tests/
 │   └── AdsbRadar.Core.Tests/ # コンソール形式の自己テスト

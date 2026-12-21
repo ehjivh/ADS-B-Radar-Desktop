@@ -10,7 +10,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdsbRadar.Core", "src\AdsbR
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdsbRadar.Core.Tests", "tests\AdsbRadar.Core.Tests\AdsbRadar.Core.Tests.csproj", "{B1C2D3E4-0002-4000-8000-000000000002}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdsbRadar.App", "src\AdsbRadar.App\AdsbRadar.App.csproj", "{B1C2D3E4-0003-4000-8000-000000000003}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdsbRadar.Windows", "src\AdsbRadar.Windows\AdsbRadar.Windows.csproj", "{B1C2D3E4-0003-4000-8000-000000000003}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdsbRadar.Mac", "src\AdsbRadar.Mac\AdsbRadar.Mac.csproj", "{B1C2D3E4-0004-4000-8000-000000000004}"
 EndProject

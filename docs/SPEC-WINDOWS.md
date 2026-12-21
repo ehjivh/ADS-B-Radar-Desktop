@@ -9,7 +9,7 @@
 | 項目 | 仕様 |
 |---|---|
 | 共通ロジック | `src/AdsbRadar.Core`（`net11.0`、プラットフォーム非依存、外部 NuGet なし） |
-| Windows アプリ | `src/AdsbRadar.App`（WinUI 3 + Win2D、.NET 11） |
+| Windows アプリ | `src/AdsbRadar.Windows`（WinUI 3 + Win2D、.NET 11） |
 | 対象アーキテクチャ | `x64` / `ARM64` |
 | Store 配布 | MSIX（`x64\|ARM64` バンドル） |
 | 非 Store 配布 | unpackaged 自己完結 exe + NSIS（ユーザー単位、管理者権限不要。未署名時は SmartScreen 警告が出る旨を明記） |

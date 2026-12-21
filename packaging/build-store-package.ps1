@@ -23,7 +23,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-$ManifestPath = Join-Path $RepoRoot "src\AdsbRadar.App\Package.appxmanifest"
+$ManifestPath = Join-Path $RepoRoot "src\AdsbRadar.Windows\Package.appxmanifest"
 $manifestRaw = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8
 if (-not $AllowPlaceholderIdentity -and $manifestRaw -match 'PLACEHOLDER') {
     throw "Package.appxmanifest にプレースホルダ値（PLACEHOLDER）が残っています。Partner Center の実値へ置換するか、CI 検証用途でのみ -AllowPlaceholderIdentity を指定してください。"
@@ -63,7 +63,7 @@ if (-not $SkipTests) {
 }
 
 Write-Host "=== 3. Store 提出用パッケージのビルド ($Configuration / $BundlePlatforms / $($TargetRids -join ', ')) ==="
-$AppProj = Join-Path $RepoRoot "src\AdsbRadar.App\AdsbRadar.App.csproj"
+$AppProj = Join-Path $RepoRoot "src\AdsbRadar.Windows\AdsbRadar.Windows.csproj"
 
 if ($TargetPlatforms.Count -eq 1) {
     $SingleRid = $TargetRids[0]

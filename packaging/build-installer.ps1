@@ -16,7 +16,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$EnvCs = Join-Path $RepoRoot "src\AdsbRadar.App\Services\AppRuntimeEnvironment.cs"
+$EnvCs = Join-Path $RepoRoot "src\AdsbRadar.Windows\Services\AppRuntimeEnvironment.cs"
 $TestProj = Join-Path $RepoRoot "tests\AdsbRadar.Core.Tests\AdsbRadar.Core.Tests.csproj"
 $BuildIconScript = Join-Path $PSScriptRoot "build-icon.ps1"
 $BuildUnpackagedScript = Join-Path $PSScriptRoot "build-unpackaged.ps1"
@@ -150,9 +150,9 @@ try {
     }
 
     $PublishDir = (Resolve-Path -LiteralPath $PublishDir).Path
-    $ExePath = Join-Path $PublishDir "AdsbRadar.App.exe"
+    $ExePath = Join-Path $PublishDir "AdsbRadar.Windows.exe"
     if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) {
-        throw "publish 出力に AdsbRadar.App.exe が見つかりません: $ExePath"
+        throw "publish 出力に AdsbRadar.Windows.exe が見つかりません: $ExePath"
     }
 
     # 6. install-files.nsh / uninstall-files.nsh 生成（UTF-8 BOM、$ -> $$ エスケープ）

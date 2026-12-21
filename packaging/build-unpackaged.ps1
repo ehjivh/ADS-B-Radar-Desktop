@@ -2,7 +2,7 @@
 .SYNOPSIS
     ADS-B Radar for Windows を unpackaged（パッケージなし）・自己完結型で publish する。
 .DESCRIPTION
-    AdsbRadar.App.csproj の既定値（WindowsPackageType=MSIX）は変更せず、
+    AdsbRadar.Windows.csproj の既定値（WindowsPackageType=MSIX）は変更せず、
     dotnet publish 時のプロパティ上書き（-p:WindowsPackageType=None 等）で出力する。
 #>
 param(
@@ -18,9 +18,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$AppProj = Join-Path $RepoRoot "src\AdsbRadar.App\AdsbRadar.App.csproj"
+$AppProj = Join-Path $RepoRoot "src\AdsbRadar.Windows\AdsbRadar.Windows.csproj"
 $TestProj = Join-Path $RepoRoot "tests\AdsbRadar.Core.Tests\AdsbRadar.Core.Tests.csproj"
-$EnvCs = Join-Path $RepoRoot "src\AdsbRadar.App\Services\AppRuntimeEnvironment.cs"
+$EnvCs = Join-Path $RepoRoot "src\AdsbRadar.Windows\Services\AppRuntimeEnvironment.cs"
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw "dotnet コマンドが見つかりません。.NET 11 SDK をインストールしてください。"
@@ -124,7 +124,7 @@ if ($LASTEXITCODE -ne 0) { throw "unpackaged publish に失敗しました" }
 # unpackaged publish で resources.pri や Assets がコピーされない場合があるため不足時は補完する
 $priDest = Join-Path $OutputDir "resources.pri"
 if (-not (Test-Path -LiteralPath $priDest -PathType Leaf)) {
-    $objDir = Join-Path $RepoRoot "src\AdsbRadar.App\obj"
+    $objDir = Join-Path $RepoRoot "src\AdsbRadar.Windows\obj"
     $priSource = Get-ChildItem -LiteralPath $objDir -Filter "*.pri" -File -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $_.Length -gt 0 } |
         Sort-Object LastWriteTime -Descending |
@@ -137,7 +137,7 @@ if (-not (Test-Path -LiteralPath $priDest -PathType Leaf)) {
 
 $assetsOutDir = Join-Path $OutputDir "Assets"
 if (-not (Test-Path -LiteralPath $assetsOutDir -PathType Container)) {
-    $assetsSrcDir = Join-Path $RepoRoot "src\AdsbRadar.App\Assets"
+    $assetsSrcDir = Join-Path $RepoRoot "src\AdsbRadar.Windows\Assets"
     if (Test-Path -LiteralPath $assetsSrcDir -PathType Container) {
         Copy-Item -LiteralPath $assetsSrcDir -Destination $assetsOutDir -Recurse -Force
         Write-Host "[info] Assets をソースから補いました: $assetsSrcDir"
@@ -146,8 +146,8 @@ if (-not (Test-Path -LiteralPath $assetsOutDir -PathType Container)) {
 
 Write-Host "=== 5. publish 出力の整合性検証 ==="
 $requiredFiles = @(
-    "AdsbRadar.App.exe",
-    "AdsbRadar.App.dll",
+    "AdsbRadar.Windows.exe",
+    "AdsbRadar.Windows.dll",
     "AdsbRadar.Core.dll",
     "Microsoft.Graphics.Canvas.dll",
     "Microsoft.UI.Xaml.dll",
