@@ -56,6 +56,90 @@ public static class RadarProjection
     public static bool IsValidRange(int rangeKm) => ZoomForRange(rangeKm).HasValue;
 
     /// <summary>
+    /// 距離リングに表示する切りのよい半径（km）一覧を昇順で返す。
+    /// </summary>
+    public static IReadOnlyList<int> GetRangeRingDistancesKm(int rangeKm)
+    {
+        if (rangeKm <= 0)
+        {
+            return [];
+        }
+
+        return rangeKm switch
+        {
+            10 => [2, 4, 6, 8, 10],
+            30 => [10, 20, 30],
+            50 => [10, 20, 30, 40, 50],
+            100 => [25, 50, 75, 100],
+            200 => [50, 100, 150, 200],
+            _ => BuildNiceRingDistances(rangeKm),
+        };
+    }
+
+    /// <summary>
+    /// レンジに応じた速度ベクトル線の予測時間（分）。
+    /// </summary>
+    public static double VelocityVectorMinutesForRange(int rangeKm) => rangeKm switch
+    {
+        10 => 0.5,
+        30 => 1.0,
+        50 => 1.0,
+        100 => 2.0,
+        200 => 3.0,
+        _ => 1.5,
+    };
+
+    /// <summary>
+    /// 針路方向へ数分後の予測位置までの速度ベクトル線終点をスクリーン座標で返す。
+    /// 速度不明・非正、または長さが極小の場合は null を返す。
+    /// </summary>
+    public static PointD? ComputeVelocityVectorEnd(
+        double screenX,
+        double screenY,
+        double groundSpeedKt,
+        double trackDeg,
+        int rangeKm,
+        double radiusPx)
+    {
+        if (!double.IsFinite(groundSpeedKt) || groundSpeedKt <= 0.0 ||
+            !double.IsFinite(trackDeg) ||
+            rangeKm <= 0 ||
+            !double.IsFinite(radiusPx) || radiusPx <= 0.0)
+        {
+            return null;
+        }
+
+        var minutes = VelocityVectorMinutesForRange(rangeKm);
+        var distKm = groundSpeedKt * 1.852 * (minutes / 60.0);
+        var lenPx = Math.Min(distKm / rangeKm * radiusPx, radiusPx * 0.35);
+        if (lenPx < 2.0)
+        {
+            return null;
+        }
+
+        var rad = DegreesToRadians(trackDeg);
+        return new PointD(screenX + lenPx * Math.Sin(rad), screenY - lenPx * Math.Cos(rad));
+    }
+
+    private static List<int> BuildNiceRingDistances(int rangeKm)
+    {
+        var rawStep = rangeKm / 4.0;
+        var mag = Math.Pow(10.0, Math.Floor(Math.Log10(Math.Max(1.0, rawStep))));
+        var norm = rawStep / mag;
+        var niceNorm = norm <= 1.0 ? 1.0 : norm <= 2.0 ? 2.0 : norm <= 2.5 ? 2.5 : norm <= 5.0 ? 5.0 : 10.0;
+        var step = Math.Max(1, (int)Math.Round(niceNorm * mag));
+
+        var list = new List<int>();
+        for (var d = step; d < rangeKm; d += step)
+        {
+            list.Add(d);
+        }
+
+        list.Add(rangeKm);
+        return list;
+    }
+
+    /// <summary>
     /// 方位等距離投影の順変換。中心に対する xKm（東）と yKm（北）を返す。
     /// </summary>
     public static PointD ForwardKm(double centerLat, double centerLon, double lat, double lon)

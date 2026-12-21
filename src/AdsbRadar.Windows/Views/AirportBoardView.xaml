@@ -7,7 +7,7 @@
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="52" />
-            <RowDefinition Height="2" />
+            <RowDefinition Height="1" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -17,7 +17,7 @@
             <TextBlock x:Name="HeaderText" Text="空港発着：KIX" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
         </Grid>
 
-        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#000000" />
+        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#D8D2C0" />
 
         <!-- 操作行 -->
         <Grid x:Name="ControlBar" Grid.Row="2" Padding="14,10" ColumnSpacing="8">
@@ -28,23 +28,24 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button x:Name="PickAirportBtn" Content="空港を選ぶ" Height="38" CornerRadius="0" BorderThickness="1" Click="OnPickAirportClick" />
-                <Button x:Name="InputIataBtn" Content="IATA入力" Height="38" CornerRadius="0" BorderThickness="1" Click="OnInputIataClick" />
-                <Button x:Name="DirArrBtn" Content="到着" Width="76" Height="38" CornerRadius="0" BorderThickness="1" Click="OnDirArrClick" />
-                <Button x:Name="DirDepBtn" Content="出発" Width="76" Height="38" CornerRadius="0" BorderThickness="1" Click="OnDirDepClick" />
-                <Button x:Name="DirGroundBtn" Content="地上" Width="76" Height="38" CornerRadius="0" BorderThickness="1" Visibility="Collapsed" Click="OnDirGroundClick" />
+                <Button x:Name="PickAirportBtn" Content="空港を選ぶ" Height="38" CornerRadius="6" BorderThickness="1" Click="OnPickAirportClick" />
+                <Button x:Name="InputIataBtn" Content="IATA入力" Height="38" CornerRadius="6" BorderThickness="1" Click="OnInputIataClick" />
+                <Button x:Name="DirArrBtn" Content="到着" Width="76" Height="38" CornerRadius="6" BorderThickness="1" Click="OnDirArrClick" />
+                <Button x:Name="DirDepBtn" Content="出発" Width="76" Height="38" CornerRadius="6" BorderThickness="1" Click="OnDirDepClick" />
+                <Button x:Name="DirGroundBtn" Content="地上" Width="76" Height="38" CornerRadius="6" BorderThickness="1" Visibility="Collapsed" Click="OnDirGroundClick" />
             </StackPanel>
 
             <TextBlock x:Name="BoardStatusText" Grid.Column="1" FontSize="13"
                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Typography.NumeralAlignment="Tabular"
                        TextWrapping="Wrap" Margin="8,0" />
 
             <Button x:Name="RefreshBoardBtn" Grid.Column="2" Content="更新" Width="96" Height="38"
-                    CornerRadius="0" BorderThickness="1" Click="OnRefreshClick" />
+                    CornerRadius="6" BorderThickness="1" Click="OnRefreshClick" />
         </Grid>
 
         <!-- 一覧領域（ヘッダー＋スクロール行） -->
-        <Grid Grid.Row="3" Margin="14,0,14,0">
+        <Grid Grid.Row="3" Margin="14,0,14,8">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -56,8 +57,8 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- 下部注記バー（近傍推定案内／失敗時前回結果表示） -->
-        <Border x:Name="NoticeTopDivider" Grid.Row="4" BorderThickness="0,1,0,0" Padding="14,8">
+        <!-- 下部注記バー（近傍推定案内＝注意色の帯／失敗時前回結果表示） -->
+        <Border x:Name="NoticeTopDivider" Grid.Row="4" BorderThickness="4,1,0,0" Padding="14,9">
             <StackPanel Spacing="2">
                 <TextBlock x:Name="FallbackLine1" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" Visibility="Collapsed" />
                 <TextBlock x:Name="FallbackLine2" FontSize="12.5" TextWrapping="Wrap" Visibility="Collapsed" />

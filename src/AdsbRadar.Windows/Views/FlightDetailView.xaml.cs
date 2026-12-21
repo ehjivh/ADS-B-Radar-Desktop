@@ -1,9 +1,10 @@
-using AdsbRadar.Windows.Rendering;
-using AdsbRadar.Windows.Services;
 using AdsbRadar.Core.Adsb;
 using AdsbRadar.Core.AirLabs;
 using AdsbRadar.Core.History;
 using AdsbRadar.Core.Routes;
+using AdsbRadar.Core.Theme;
+using AdsbRadar.Windows.Rendering;
+using AdsbRadar.Windows.Services;
 using Microsoft.Graphics.Canvas.UI.Xaml;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -30,10 +31,12 @@ public sealed partial class FlightDetailView : UserControl
     public void ApplyTheme(ThemePalette palette)
     {
         RootGrid.Background = palette.BackgroundBrush;
-        HeaderGrid.Background = palette.BackgroundBrush;
-        HeaderDivider.Background = palette.StrongDividerBrush;
+        HeaderGrid.Background = palette.SurfaceBrush;
+        HeaderDivider.Background = palette.DividerBrush;
+        DetailCard.Background = palette.SurfaceBrush;
+        DetailCard.BorderBrush = palette.DividerBrush;
         ActionTopDivider.Background = palette.DividerBrush;
-        ActionBar.Background = palette.BackgroundBrush;
+        ActionBarBorder.Background = palette.SurfaceBrush;
         RightSectionDiv.Background = palette.DividerBrush;
 
         HeaderText.Foreground = palette.ForegroundBrush;
@@ -45,7 +48,7 @@ public sealed partial class FlightDetailView : UserControl
         RouteAirlineText.Foreground = palette.ForegroundBrush;
         RouteOriginText.Foreground = palette.ForegroundBrush;
         RouteDestText.Foreground = palette.ForegroundBrush;
-        RouteStatusText.Foreground = palette.ForegroundBrush;
+        RouteStatusText.Foreground = palette.LabelGrayBrush;
         RouteDisclaimerText.Foreground = palette.MutedTextBrush;
 
         var labels = new[]
@@ -64,20 +67,44 @@ public sealed partial class FlightDetailView : UserControl
 
         var dividers = new[]
         {
-            RowTopDiv, RowDiv1, RowDiv2, RowDiv3, RowDiv4, RowDiv5, RowDiv6,
-            RowDiv7, RowDiv8, RowDiv9, RowDiv10, RowDiv11, RowDiv12, RowDiv13
+            RowDiv1, RowDiv2, RowDiv3, RowDiv4, RowDiv5, RowDiv6,
+            RowDiv7, RowDiv8, RowDiv9, RowDiv10, RowDiv11, RowDiv12
         };
         foreach (var d in dividers) d.Background = palette.DividerBrush;
 
-        RouteActionBtn.Background = palette.BackgroundBrush;
-        RouteActionBtn.Foreground = palette.ForegroundBrush;
-        RouteActionBtn.BorderBrush = palette.StrongDividerBrush;
+        RouteActionBtn.Background = palette.SurfaceBrush;
+        RouteActionBtn.Foreground = palette.AccentBrush;
+        RouteActionBtn.BorderBrush = palette.AccentBrush;
 
-        RefreshTelemetryBtn.Background = palette.BackgroundBrush;
+        RefreshTelemetryBtn.Background = palette.SurfaceBrush;
         RefreshTelemetryBtn.Foreground = palette.ForegroundBrush;
-        RefreshTelemetryBtn.BorderBrush = palette.StrongDividerBrush;
+        RefreshTelemetryBtn.BorderBrush = palette.DividerBrush;
 
+        ApplySemanticColors(palette);
         SparklineCanvas.Invalidate();
+        RouteArcCanvas.Invalidate();
+    }
+
+    private void ApplySemanticColors(ThemePalette palette)
+    {
+        var ac = _state?.SelectedAircraft;
+        if (ac is null)
+        {
+            ValBaro.Foreground = palette.ForegroundBrush;
+            ValFreshness.Foreground = palette.ForegroundBrush;
+            return;
+        }
+
+        ValBaro.Foreground = ThemeColorSchemes.ClassifyVerticalRate(ac.BaroRateFpm) switch
+        {
+            VerticalRateTrend.Climbing => palette.ClimbBrush,
+            VerticalRateTrend.Descending => palette.DescentBrush,
+            _ => palette.ForegroundBrush,
+        };
+
+        ValFreshness.Foreground = _state!.IsSelectedSignalLost
+            ? palette.DangerBrush
+            : (ac.Freshness == AircraftFreshness.Stale ? palette.WarningBrush : palette.ForegroundBrush);
     }
 
     private void RefreshElapsedOnly()
@@ -123,6 +150,7 @@ public sealed partial class FlightDetailView : UserControl
         ValBearing.Text = DisplayFormatHelper.FormatHeading(ac.BearingDeg);
         ValPosition.Text = AdsbFiClient.FormatPositionText(ac.Lat, ac.Lon, _state.DetailFullPrecision);
         ValFreshness.Text = DisplayFormatHelper.FormatFreshness(ac, _state.IsSelectedSignalLost);
+        ApplySemanticColors(_state.Palette);
 
         // スパークライン統計（枠外見出し）
         var samples = _state.GetSelectedHistorySamples();
@@ -155,6 +183,7 @@ public sealed partial class FlightDetailView : UserControl
         RouteAirlineText.Visibility = Visibility.Collapsed;
         RouteOriginText.Visibility = Visibility.Collapsed;
         RouteDestText.Visibility = Visibility.Collapsed;
+        RouteArcCanvas.Visibility = Visibility.Collapsed;
         RouteStatusText.Visibility = Visibility.Visible;
 
         if (!hasUsableCallsign)
@@ -179,6 +208,8 @@ public sealed partial class FlightDetailView : UserControl
             {
                 RouteStatusText.Visibility = Visibility.Collapsed;
                 var route = _state.DetailRoute;
+                RouteArcCanvas.Visibility = Visibility.Visible;
+                RouteArcCanvas.Invalidate();
                 if (!string.IsNullOrWhiteSpace(route.Airline))
                 {
                     RouteAirlineText.Text = route.Airline;
@@ -215,6 +246,18 @@ public sealed partial class FlightDetailView : UserControl
             (float)sender.ActualHeight,
             _state.GetSelectedHistorySamples(),
             _state.Settings.PollIntervalSeconds,
+            _state.Palette);
+    }
+
+    private void OnRouteArcDraw(CanvasControl sender, CanvasDrawEventArgs args)
+    {
+        if (_state is null) return;
+        var route = _state.DetailRouteStatus == RouteLookupStatus.Found ? _state.DetailRoute : null;
+        RouteArcRenderer.Draw(
+            args.DrawingSession,
+            (float)sender.ActualWidth,
+            (float)sender.ActualHeight,
+            route,
             _state.Palette);
     }
 

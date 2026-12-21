@@ -3,6 +3,7 @@ using AdsbRadar.Mac.Services;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         FontFamily = ThemePalette.DefaultFontFamily;
+        TextElement.SetFontFeatures(this, ThemePalette.TabularFontFeatures);
 
         _state = new AppStateController();
         RadarScreen.Initialize(_state);
@@ -212,8 +214,8 @@ public partial class MainWindow : Window
 
     private static void ApplyTabStyle(Button btn, TextBlock label, bool active, ThemePalette palette)
     {
-        btn.Background = active ? palette.BadgeBackgroundBrush : Brushes.Transparent;
-        label.Foreground = active ? palette.BadgeForegroundBrush : palette.ForegroundBrush;
+        btn.Background = active ? palette.AccentBrush : Brushes.Transparent;
+        label.Foreground = active ? palette.AccentForegroundBrush : palette.ForegroundBrush;
         label.FontWeight = active ? FontWeight.Bold : FontWeight.Normal;
     }
 
@@ -229,17 +231,17 @@ public partial class MainWindow : Window
 
         Background = palette.BackgroundBrush;
         RootGrid.Background = palette.BackgroundBrush;
-        TabBar.Background = palette.BackgroundBrush;
-        TabTopDivider.Background = palette.StrongDividerBrush;
+        TabBar.Background = palette.SurfaceBrush;
+        TabTopDivider.Background = palette.DividerBrush;
         TabSep1.Background = palette.DividerBrush;
         TabSep2.Background = palette.DividerBrush;
         TabSep3.Background = palette.DividerBrush;
         TabSep4.Background = palette.DividerBrush;
 
-        GlobalRefreshBtn.Background = palette.BackgroundBrush;
+        GlobalRefreshBtn.Background = palette.SurfaceBrush;
         GlobalRefreshBtn.Foreground = palette.ForegroundBrush;
         GlobalRefreshBtn.BorderBrush = palette.DividerBrush;
-        FullScreenBtn.Background = palette.BackgroundBrush;
+        FullScreenBtn.Background = palette.SurfaceBrush;
         FullScreenBtn.Foreground = palette.ForegroundBrush;
         FullScreenBtn.BorderBrush = palette.DividerBrush;
 

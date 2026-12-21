@@ -9,6 +9,7 @@ using AdsbRadar.Core.History;
 using AdsbRadar.Core.Profiles;
 using AdsbRadar.Core.Routes;
 using AdsbRadar.Core.Settings;
+using AdsbRadar.Core.Theme;
 using AdsbRadar.Core.Tiles;
 using AdsbRadar.Core.Updates;
 using Microsoft.UI.Dispatching;
@@ -82,8 +83,9 @@ public sealed class AppStateController : INotifyPropertyChanged
     public string? ProfilesLoadError { get; private set; }
 
     public AppScreen CurrentScreen { get; private set; } = AppScreen.Radar;
-    public bool IsDarkTheme { get; private set; }
-    public ThemePalette Palette => ThemePalette.ForDark(IsDarkTheme);
+    public ResolvedTheme EffectiveTheme { get; private set; } = ResolvedTheme.Light;
+    public bool IsDarkTheme => EffectiveTheme == ResolvedTheme.Dark;
+    public ThemePalette Palette => ThemePalette.ForTheme(EffectiveTheme);
 
     // 空港データ
     public AirportDataset? AirportDataset { get; private set; }
@@ -250,17 +252,12 @@ public sealed class AppStateController : INotifyPropertyChanged
 
     public void UpdateEffectiveTheme(bool notify = true)
     {
-        bool newDark = Settings.Theme switch
-        {
-            ThemeMode.Dark => true,
-            ThemeMode.Light => false,
-            _ => DetectSystemDarkTheme()
-        };
-
-        bool changed = newDark != IsDarkTheme;
-        IsDarkTheme = newDark;
+        var newTheme = ThemeColorSchemes.Resolve(Settings.Theme, DetectSystemDarkTheme());
+        bool changed = newTheme != EffectiveTheme;
+        EffectiveTheme = newTheme;
         if (notify && changed)
         {
+            RaisePropertyChanged(nameof(EffectiveTheme));
             RaisePropertyChanged(nameof(IsDarkTheme));
             RaisePropertyChanged(nameof(Palette));
             ThemeChanged?.Invoke();
@@ -492,6 +489,46 @@ public sealed class AppStateController : INotifyPropertyChanged
         {
             return HistoryBuffer.GetPoints(SelectedHex);
         }
+    }
+
+    /// <summary>
+    /// 既存履歴バッファから表示中機体の直近航跡座標スナップショットを取得する（追加通信なし）。
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<LatLon>> GetAircraftTrailsSnapshot(int maxPointsPerAircraft = 18)
+    {
+        var current = Aircraft;
+        if (current.Count == 0 || maxPointsPerAircraft <= 0)
+        {
+            return new Dictionary<string, IReadOnlyList<LatLon>>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        var result = new Dictionary<string, IReadOnlyList<LatLon>>(current.Count, StringComparer.OrdinalIgnoreCase);
+        lock (_historyLock)
+        {
+            foreach (var ac in current)
+            {
+                var samples = HistoryBuffer.GetPoints(ac.Hex);
+                if (samples.Count < 2) continue;
+
+                var start = Math.Max(0, samples.Count - maxPointsPerAircraft);
+                var coords = new List<LatLon>(samples.Count - start);
+                for (int i = start; i < samples.Count; i++)
+                {
+                    var s = samples[i];
+                    if (s.Lat.HasValue && s.Lon.HasValue && double.IsFinite(s.Lat.Value) && double.IsFinite(s.Lon.Value))
+                    {
+                        coords.Add(new LatLon(s.Lat.Value, s.Lon.Value));
+                    }
+                }
+
+                if (coords.Count >= 2)
+                {
+                    result[ac.Hex] = coords;
+                }
+            }
+        }
+
+        return result;
     }
 
     public async Task QueryDetailRouteAsync(bool forceRefresh)

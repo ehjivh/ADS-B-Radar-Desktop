@@ -77,8 +77,8 @@ public sealed partial class MainWindow : Window
 
     private static void ApplyTabStyle(Button btn, TextBlock label, bool active, ThemePalette palette)
     {
-        btn.Background = active ? palette.BadgeBackgroundBrush : new SolidColorBrush(Colors.Transparent);
-        label.Foreground = active ? palette.BadgeForegroundBrush : palette.ForegroundBrush;
+        btn.Background = active ? palette.AccentBrush : new SolidColorBrush(Colors.Transparent);
+        label.Foreground = active ? palette.AccentForegroundBrush : palette.ForegroundBrush;
         label.FontWeight = active ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
     }
 
@@ -87,17 +87,17 @@ public sealed partial class MainWindow : Window
         var palette = _state.Palette;
         RootGrid.RequestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
         RootGrid.Background = palette.BackgroundBrush;
-        TabBar.Background = palette.BackgroundBrush;
-        TabTopDivider.Background = palette.StrongDividerBrush;
+        TabBar.Background = palette.SurfaceBrush;
+        TabTopDivider.Background = palette.DividerBrush;
         TabSep1.Background = palette.DividerBrush;
         TabSep2.Background = palette.DividerBrush;
         TabSep3.Background = palette.DividerBrush;
         TabSep4.Background = palette.DividerBrush;
 
-        GlobalRefreshBtn.Background = palette.BackgroundBrush;
+        GlobalRefreshBtn.Background = palette.SurfaceBrush;
         GlobalRefreshBtn.Foreground = palette.ForegroundBrush;
         GlobalRefreshBtn.BorderBrush = palette.DividerBrush;
-        FullScreenBtn.Background = palette.BackgroundBrush;
+        FullScreenBtn.Background = palette.SurfaceBrush;
         FullScreenBtn.Foreground = palette.ForegroundBrush;
         FullScreenBtn.BorderBrush = palette.DividerBrush;
 
@@ -120,12 +120,12 @@ public sealed partial class MainWindow : Window
             if (AppWindowTitleBar.IsCustomizationSupported())
             {
                 var tb = _appWindow.TitleBar;
-                tb.BackgroundColor = palette.Background;
-                tb.InactiveBackgroundColor = palette.Background;
+                tb.BackgroundColor = palette.Surface;
+                tb.InactiveBackgroundColor = palette.Surface;
                 tb.ForegroundColor = palette.Foreground;
                 tb.InactiveForegroundColor = palette.MutedText;
-                tb.ButtonBackgroundColor = palette.Background;
-                tb.ButtonInactiveBackgroundColor = palette.Background;
+                tb.ButtonBackgroundColor = palette.Surface;
+                tb.ButtonInactiveBackgroundColor = palette.Surface;
                 tb.ButtonForegroundColor = palette.Foreground;
                 tb.ButtonInactiveForegroundColor = palette.MutedText;
                 tb.ButtonHoverBackgroundColor = palette.HeaderBackground;

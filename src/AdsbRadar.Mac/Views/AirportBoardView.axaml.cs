@@ -1,6 +1,7 @@
 using AdsbRadar.Core.Adsb;
 using AdsbRadar.Core.AirLabs;
 using AdsbRadar.Core.Airports;
+using AdsbRadar.Core.Theme;
 using AdsbRadar.Mac.Rendering;
 using AdsbRadar.Mac.Services;
 using Avalonia;
@@ -31,20 +32,20 @@ public partial class AirportBoardView : UserControl
     public void ApplyTheme(ThemePalette palette)
     {
         RootGrid.Background = palette.BackgroundBrush;
-        HeaderBorder.Background = palette.BackgroundBrush;
-        HeaderDivider.Background = palette.StrongDividerBrush;
+        HeaderBorder.Background = palette.SurfaceBrush;
+        HeaderDivider.Background = palette.DividerBrush;
         ControlBarBorder.Background = palette.BackgroundBrush;
         HeaderText.Foreground = palette.ForegroundBrush;
         BoardStatusText.Foreground = palette.LabelGrayBrush;
-        NoticeTopDivider.BorderBrush = palette.DividerBrush;
-        NoticeTopDivider.Background = palette.BackgroundBrush;
-        FallbackLine1.Foreground = palette.ForegroundBrush;
-        FallbackLine2.Foreground = palette.LabelGrayBrush;
-        ErrorLine.Foreground = palette.ForegroundBrush;
+        NoticeTopDivider.BorderBrush = palette.WarningBrush;
+        NoticeTopDivider.Background = palette.WarningBannerBackgroundBrush;
+        FallbackLine1.Foreground = palette.WarningBannerForegroundBrush;
+        FallbackLine2.Foreground = palette.WarningBannerForegroundBrush;
+        ErrorLine.Foreground = palette.DangerBrush;
 
         foreach (var btn in new[] { PickAirportBtn, InputIataBtn, RefreshBoardBtn })
         {
-            btn.Background = palette.BackgroundBrush;
+            btn.Background = palette.SurfaceBrush;
             btn.Foreground = palette.ForegroundBrush;
             btn.BorderBrush = palette.DividerBrush;
         }
@@ -100,15 +101,16 @@ public partial class AirportBoardView : UserControl
 
     private static void ApplyToggleStyle(Button btn, bool active, ThemePalette palette)
     {
-        btn.Background = active ? palette.BadgeBackgroundBrush : palette.BackgroundBrush;
-        btn.Foreground = active ? palette.BadgeForegroundBrush : palette.ForegroundBrush;
-        btn.BorderBrush = active ? palette.StrongDividerBrush : palette.DividerBrush;
+        btn.Background = active ? palette.AccentBrush : palette.SurfaceBrush;
+        btn.Foreground = active ? palette.AccentForegroundBrush : palette.ForegroundBrush;
+        btn.BorderBrush = active ? palette.AccentBrush : palette.DividerBrush;
         btn.FontWeight = active ? FontWeight.Bold : FontWeight.Normal;
     }
 
     private void UpdateFooterNotices(bool isAirLabs)
     {
         if (_state is null) return;
+        var palette = _state.Palette;
 
         if (!isAirLabs)
         {
@@ -121,11 +123,15 @@ public partial class AirportBoardView : UserControl
                 : "設定の「取得」タブで AirLabs API キーを登録すると発着表になります。";
             FallbackLine1.IsVisible = true;
             FallbackLine2.IsVisible = true;
+            NoticeTopDivider.Background = palette.WarningBannerBackgroundBrush;
+            NoticeTopDivider.BorderBrush = palette.WarningBannerBorderBrush;
         }
         else
         {
             FallbackLine1.IsVisible = false;
             FallbackLine2.IsVisible = false;
+            NoticeTopDivider.Background = palette.ChipDangerBgBrush;
+            NoticeTopDivider.BorderBrush = palette.ChipDangerBorderBrush;
         }
 
         if (!string.IsNullOrWhiteSpace(_state.AirportError))
@@ -187,7 +193,7 @@ public partial class AirportBoardView : UserControl
         else
         {
             TableHeaderHost.Children.Add(CreateHeaderRow(
-                [("便名", 2.2), ("経路", 2.4), ("距離", 1.6), ("高度", 1.9), ("速度", 1.9)],
+                [("便名", 2.0), ("状態", 1.3), ("経路", 2.2), ("距離", 1.5), ("高度", 1.5), ("速度", 1.5)],
                 palette));
 
             var nearby = _state.GetCurrentNearbyList();
@@ -207,7 +213,7 @@ public partial class AirportBoardView : UserControl
                 string alt = DisplayFormatHelper.FormatAltitude(ac, _state.Settings.Units);
                 string spd = DisplayFormatHelper.FormatSpeed(ac.GroundSpeedKt, _state.Settings.Units);
 
-                TableRowsPanel.Children.Add(CreateNearbyRow(ac, name, route, dist, alt, spd, palette));
+                TableRowsPanel.Children.Add(CreateNearbyRow(ac, _state.NearbyCategory, name, route, dist, alt, spd, palette));
             }
         }
     }
@@ -240,22 +246,47 @@ public partial class AirportBoardView : UserControl
         return new Border
         {
             Background = palette.HeaderBackgroundBrush,
-            BorderBrush = palette.StrongDividerBrush,
-            BorderThickness = new Thickness(0, 2, 0, 2),
+            BorderBrush = palette.DividerBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(ThemePalette.CornerRadiusPx, ThemePalette.CornerRadiusPx, 0, 0),
             Child = grid,
         };
     }
 
     private static Border CreateMessageRow(string message, ThemePalette palette) => new()
     {
+        Background = palette.SurfaceBrush,
         BorderBrush = palette.DividerBrush,
-        BorderThickness = new Thickness(0, 0, 0, 1),
+        BorderThickness = new Thickness(1, 0, 1, 1),
         Padding = new Thickness(12, 20, 12, 20),
         Child = new TextBlock
         {
             Text = message,
             FontSize = 14,
             Foreground = palette.MutedTextBrush,
+            TextWrapping = TextWrapping.Wrap,
+        },
+    };
+
+    private static Border CreateChip(
+        string text,
+        IBrush background,
+        IBrush border,
+        IBrush foreground,
+        bool bold = false) => new()
+    {
+        Background = background,
+        BorderBrush = border,
+        BorderThickness = new Thickness(1),
+        CornerRadius = new CornerRadius(ThemePalette.CornerRadiusPx),
+        Padding = new Thickness(7, 2, 7, 2),
+        VerticalAlignment = VerticalAlignment.Center,
+        Child = new TextBlock
+        {
+            Text = text,
+            FontSize = 12.5,
+            FontWeight = bold ? FontWeight.Bold : FontWeight.SemiBold,
+            Foreground = foreground,
             TextWrapping = TextWrapping.Wrap,
         },
     };
@@ -285,38 +316,64 @@ public partial class AirportBoardView : UserControl
         {
             BorderBrush = palette.DividerBrush,
             BorderThickness = new Thickness(1, 0, 0, 0),
-            Padding = new Thickness(8, 6, 8, 6),
+            Padding = new Thickness(8, 5, 8, 5),
         };
-        if (delayBadge)
+        var delaySeverity = ThemeColorSchemes.ClassifyDelay(flight.DelayMinutes);
+        if (delayBadge || delaySeverity == DelaySeverity.Severe)
         {
-            statusContainer.Child = new Border
-            {
-                Background = palette.BadgeBackgroundBrush,
-                Padding = new Thickness(6, 2, 6, 2),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock
-                {
-                    Text = statusText,
-                    FontSize = 13,
-                    FontWeight = FontWeight.Bold,
-                    Foreground = palette.BadgeForegroundBrush,
-                    TextWrapping = TextWrapping.Wrap,
-                },
-            };
+            // 30分以上の遅延は赤系の反転バッジを維持
+            statusContainer.Child = CreateChip(
+                statusText,
+                palette.DangerBrush,
+                palette.DangerBrush,
+                palette.DangerForegroundBrush,
+                bold: true);
         }
         else
         {
-            bool boldStatus = statusText.Contains("欠航") || statusText.Contains("遅延");
-            statusContainer.Child = new TextBlock
+            var chips = new WrapPanel
             {
-                Text = statusText,
-                FontSize = 14,
-                FontWeight = boldStatus ? FontWeight.Bold : FontWeight.Normal,
-                Foreground = palette.ForegroundBrush,
+                Orientation = Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center,
-                TextWrapping = TextWrapping.Wrap,
             };
+
+            bool isCancelled = string.Equals(flight.Status, "cancelled", StringComparison.OrdinalIgnoreCase);
+            bool isLanded = string.Equals(flight.Status, "landed", StringComparison.OrdinalIgnoreCase);
+            bool isActive = string.Equals(flight.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+            var statusChip = isCancelled
+                ? CreateChip(flight.StatusJa, palette.ChipDangerBgBrush, palette.ChipDangerBorderBrush, palette.ChipDangerFgBrush, bold: true)
+                : isLanded
+                    ? CreateChip(flight.StatusJa, palette.ChipArrivalBgBrush, palette.ChipArrivalBorderBrush, palette.ChipArrivalFgBrush)
+                    : isActive
+                        ? CreateChip(flight.StatusJa, palette.ChipDepartureBgBrush, palette.ChipDepartureBorderBrush, palette.ChipDepartureFgBrush)
+                        : CreateChip(flight.StatusJa, palette.ChipGroundBgBrush, palette.ChipGroundBorderBrush, palette.ChipGroundFgBrush);
+            statusChip.Margin = new Thickness(0, 1, 4, 1);
+            chips.Children.Add(statusChip);
+
+            if (delaySeverity == DelaySeverity.Moderate)
+            {
+                var dChip = CreateChip(
+                    $"+{Math.Round(flight.DelayMinutes!.Value)}分",
+                    palette.ChipDelayModerateBgBrush,
+                    palette.ChipDelayModerateBorderBrush,
+                    palette.ChipDelayModerateFgBrush,
+                    bold: true);
+                dChip.Margin = new Thickness(0, 1, 0, 1);
+                chips.Children.Add(dChip);
+            }
+            else if (delaySeverity == DelaySeverity.Minor)
+            {
+                var dChip = CreateChip(
+                    $"+{Math.Round(flight.DelayMinutes!.Value)}分",
+                    palette.ChipDelayMinorBgBrush,
+                    palette.ChipDelayMinorBorderBrush,
+                    palette.ChipDelayMinorFgBrush);
+                dChip.Margin = new Thickness(0, 1, 0, 1);
+                chips.Children.Add(dChip);
+            }
+
+            statusContainer.Child = chips;
         }
         Grid.SetColumn(statusContainer, 3);
         grid.Children.Add(statusContainer);
@@ -328,9 +385,9 @@ public partial class AirportBoardView : UserControl
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(0),
-            Background = Brushes.Transparent,
+            Background = palette.SurfaceBrush,
             BorderBrush = palette.DividerBrush,
-            BorderThickness = new Thickness(0, 0, 0, 1),
+            BorderThickness = new Thickness(1, 0, 1, 1),
             CornerRadius = new CornerRadius(0),
             Content = grid,
         };
@@ -340,6 +397,7 @@ public partial class AirportBoardView : UserControl
 
     private Button CreateNearbyRow(
         AircraftRecord ac,
+        NearbyFlightCategory category,
         string name,
         string route,
         string dist,
@@ -348,26 +406,42 @@ public partial class AirportBoardView : UserControl
         ThemePalette palette)
     {
         var grid = new Grid { MinHeight = 42 };
-        double[] weights = [2.2, 2.4, 1.6, 1.9, 1.9];
+        double[] weights = [2.0, 1.3, 2.2, 1.5, 1.5, 1.5];
         foreach (double w in weights)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(w, GridUnitType.Star));
         }
 
         AddTextCell(grid, 0, name, true, palette, hasLeftBorder: false);
-        AddTextCell(grid, 1, route, false, palette, hasLeftBorder: true);
-        AddTextCell(grid, 2, dist, false, palette, hasLeftBorder: true);
-        AddTextCell(grid, 3, alt, false, palette, hasLeftBorder: true);
-        AddTextCell(grid, 4, spd, false, palette, hasLeftBorder: true);
+
+        var catContainer = new Border
+        {
+            BorderBrush = palette.DividerBrush,
+            BorderThickness = new Thickness(1, 0, 0, 0),
+            Padding = new Thickness(8, 5, 8, 5),
+        };
+        catContainer.Child = category switch
+        {
+            NearbyFlightCategory.Arrival => CreateChip("到着", palette.ChipArrivalBgBrush, palette.ChipArrivalBorderBrush, palette.ChipArrivalFgBrush),
+            NearbyFlightCategory.Departure => CreateChip("出発", palette.ChipDepartureBgBrush, palette.ChipDepartureBorderBrush, palette.ChipDepartureFgBrush),
+            _ => CreateChip("地上", palette.ChipGroundBgBrush, palette.ChipGroundBorderBrush, palette.ChipGroundFgBrush),
+        };
+        Grid.SetColumn(catContainer, 1);
+        grid.Children.Add(catContainer);
+
+        AddTextCell(grid, 2, route, false, palette, hasLeftBorder: true);
+        AddTextCell(grid, 3, dist, false, palette, hasLeftBorder: true);
+        AddTextCell(grid, 4, alt, false, palette, hasLeftBorder: true);
+        AddTextCell(grid, 5, spd, false, palette, hasLeftBorder: true);
 
         var rowBtn = new Button
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(0),
-            Background = Brushes.Transparent,
+            Background = palette.SurfaceBrush,
             BorderBrush = palette.DividerBrush,
-            BorderThickness = new Thickness(0, 0, 0, 1),
+            BorderThickness = new Thickness(1, 0, 1, 1),
             CornerRadius = new CornerRadius(0),
             Content = grid,
         };

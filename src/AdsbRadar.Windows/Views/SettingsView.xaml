@@ -7,8 +7,8 @@
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="52" />
-            <RowDefinition Height="2" />
-            <RowDefinition Height="44" />
+            <RowDefinition Height="1" />
+            <RowDefinition Height="46" />
             <RowDefinition Height="1" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -17,7 +17,7 @@
             <TextBlock x:Name="HeaderText" Text="設定" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
         </Grid>
 
-        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#000000" />
+        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#D8D2C0" />
 
         <!-- 3タブ切替 -->
         <Grid x:Name="SubTabBar" Grid.Row="2">
@@ -30,24 +30,24 @@
             </Grid.ColumnDefinitions>
 
             <Button x:Name="SubTab1Btn" Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    BorderThickness="0" CornerRadius="0" Content="空域・表示" Click="OnSubTabClick" Tag="0" />
-            <Border x:Name="SubTabSep1" Grid.Column="1" Background="#999999" />
+                    Margin="6,5" BorderThickness="0" CornerRadius="6" Content="空域・表示" Click="OnSubTabClick" Tag="0" />
+            <Border x:Name="SubTabSep1" Grid.Column="1" Background="#D8D2C0" Margin="0,8" />
 
             <Button x:Name="SubTab2Btn" Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    BorderThickness="0" CornerRadius="0" Content="取得" Click="OnSubTabClick" Tag="1" />
-            <Border x:Name="SubTabSep2" Grid.Column="3" Background="#999999" />
+                    Margin="6,5" BorderThickness="0" CornerRadius="6" Content="取得" Click="OnSubTabClick" Tag="1" />
+            <Border x:Name="SubTabSep2" Grid.Column="3" Background="#D8D2C0" Margin="0,8" />
 
             <Button x:Name="SubTab3Btn" Grid.Column="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    BorderThickness="0" CornerRadius="0" Content="地図・キャッシュ・情報" Click="OnSubTabClick" Tag="2" />
+                    Margin="6,5" BorderThickness="0" CornerRadius="6" Content="地図・キャッシュ・情報" Click="OnSubTabClick" Tag="2" />
         </Grid>
 
-        <Border x:Name="SubTabDivider" Grid.Row="3" Background="#999999" />
+        <Border x:Name="SubTabDivider" Grid.Row="3" Background="#D8D2C0" />
 
         <!-- タブ 1: 空域・表示 -->
         <ScrollViewer x:Name="Tab1Panel" Grid.Row="4" VerticalScrollBarVisibility="Auto">
             <StackPanel Padding="22,14" MaxWidth="920" HorizontalAlignment="Stretch" Spacing="0">
                 <TextBlock x:Name="SecAirspace" Text="空域" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
-                <Border x:Name="SecAirspaceLine" Height="2" Background="#999999" />
+                <Border x:Name="SecAirspaceLine" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -56,9 +56,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblProfiles" Text="　プロファイル一覧・追加・編集" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="ManageProfilesBtn" Grid.Column="1" Content="開く" Width="120" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnManageProfilesClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnManageProfilesClick" />
                 </Grid>
-                <Border x:Name="T1D1" Height="1" Background="#999999" />
+                <Border x:Name="T1D1" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -67,12 +67,12 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblWriteBackRange" Text="　レンジ変更を既定値へ書き戻す" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="WriteBackRangeBtn" Grid.Column="1" Width="120" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleWriteBackRangeClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleWriteBackRangeClick" />
                 </Grid>
-                <Border x:Name="T1D2" Height="1" Background="#999999" />
+                <Border x:Name="T1D2" Height="1" Background="#D8D2C0" />
 
                 <TextBlock x:Name="SecDisplay" Text="表示" FontSize="16" FontWeight="Bold" Margin="0,20,0,6" />
-                <Border x:Name="SecDisplayLine" Height="2" Background="#999999" />
+                <Border x:Name="SecDisplayLine" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -80,10 +80,10 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblTheme" Text="　テーマ" FontSize="15" VerticalAlignment="Center" />
-                    <Button x:Name="ThemeBtn" Grid.Column="1" Width="140" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleThemeClick" />
+                    <Button x:Name="ThemeBtn" Grid.Column="1" Width="168" Height="36"
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleThemeClick" />
                 </Grid>
-                <Border x:Name="T1D3" Height="1" Background="#999999" />
+                <Border x:Name="T1D3" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -92,9 +92,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblMaxLabels" Text="　ラベル最大数" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="MaxLabelsBtn" Grid.Column="1" Width="120" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleMaxLabelsClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleMaxLabelsClick" />
                 </Grid>
-                <Border x:Name="T1D4" Height="1" Background="#999999" />
+                <Border x:Name="T1D4" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -103,9 +103,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblGround" Text="　地上機を表示" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="GroundBtn" Grid.Column="1" Width="120" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleGroundClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleGroundClick" />
                 </Grid>
-                <Border x:Name="T1D5" Height="1" Background="#999999" />
+                <Border x:Name="T1D5" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -114,9 +114,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblUnits" Text="　単位" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="UnitsBtn" Grid.Column="1" Width="120" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleUnitsClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleUnitsClick" />
                 </Grid>
-                <Border x:Name="T1D6" Height="1" Background="#999999" />
+                <Border x:Name="T1D6" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -125,9 +125,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblAirports" Text="　空港・滑走路オーバーレイ" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="AirportsOverlayBtn" Grid.Column="1" Width="120" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleAirportsOverlayClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleAirportsOverlayClick" />
                 </Grid>
-                <Border x:Name="T1D7" Height="1" Background="#999999" />
+                <Border x:Name="T1D7" Height="1" Background="#D8D2C0" />
 
                 <TextBlock x:Name="LblMapLayersHeader" Text="　地図レイヤー" FontSize="15" FontWeight="SemiBold" Margin="4,12,0,4" />
 
@@ -138,9 +138,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblLayerWater" Text="　　海岸線・水域" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="LayerWaterBtn" Grid.Column="1" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleLayerClick" Tag="water" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleLayerClick" Tag="water" />
                 </Grid>
-                <Border x:Name="T1D8" Height="1" Background="#999999" />
+                <Border x:Name="T1D8" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,8">
                     <Grid.ColumnDefinitions>
@@ -149,9 +149,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblLayerAdmin" Text="　　行政界" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="LayerAdminBtn" Grid.Column="1" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleLayerClick" Tag="admin" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleLayerClick" Tag="admin" />
                 </Grid>
-                <Border x:Name="T1D9" Height="1" Background="#999999" />
+                <Border x:Name="T1D9" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,8">
                     <Grid.ColumnDefinitions>
@@ -160,9 +160,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblLayerRoad" Text="　　道路" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="LayerRoadBtn" Grid.Column="1" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleLayerClick" Tag="road" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleLayerClick" Tag="road" />
                 </Grid>
-                <Border x:Name="T1D10" Height="1" Background="#999999" />
+                <Border x:Name="T1D10" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,8">
                     <Grid.ColumnDefinitions>
@@ -171,9 +171,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblLayerRail" Text="　　鉄道" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="LayerRailBtn" Grid.Column="1" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleLayerClick" Tag="rail" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleLayerClick" Tag="rail" />
                 </Grid>
-                <Border x:Name="T1D11" Height="1" Background="#999999" />
+                <Border x:Name="T1D11" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,8">
                     <Grid.ColumnDefinitions>
@@ -182,9 +182,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblLayerRiver" Text="　　河川" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="LayerRiverBtn" Grid.Column="1" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleLayerClick" Tag="river" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleLayerClick" Tag="river" />
                 </Grid>
-                <Border x:Name="T1D12" Height="1" Background="#999999" />
+                <Border x:Name="T1D12" Height="1" Background="#D8D2C0" />
             </StackPanel>
         </ScrollViewer>
 
@@ -192,7 +192,7 @@
         <ScrollViewer x:Name="Tab2Panel" Grid.Row="4" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
             <StackPanel Padding="22,14" MaxWidth="920" HorizontalAlignment="Stretch" Spacing="0">
                 <TextBlock x:Name="SecPolling" Text="取得設定" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
-                <Border x:Name="SecPollingLine" Height="2" Background="#999999" />
+                <Border x:Name="SecPollingLine" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -201,9 +201,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblInterval" Text="　取得間隔" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="IntervalBtn" Grid.Column="1" Width="140" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnCycleIntervalClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCycleIntervalClick" />
                 </Grid>
-                <Border x:Name="T2D1" Height="1" Background="#999999" />
+                <Border x:Name="T2D1" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -212,9 +212,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblAirLabsEnabled" Text="　AirLabs API を使う" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="AirLabsEnabledBtn" Grid.Column="1" Width="140" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleAirLabsEnabledClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleAirLabsEnabledClick" />
                 </Grid>
-                <Border x:Name="T2D2" Height="1" Background="#999999" />
+                <Border x:Name="T2D2" Height="1" Background="#D8D2C0" />
 
                 <!-- 関連3項目（字下げで親子関係を表示） -->
                 <Grid Padding="4,9">
@@ -228,12 +228,12 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button x:Name="SetAirLabsKeyBtn" Content="キーを設定" Width="120" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnSetAirLabsKeyClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnSetAirLabsKeyClick" />
                         <Button x:Name="DeleteAirLabsKeyBtn" Content="削除" Width="76" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnDeleteAirLabsKeyClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnDeleteAirLabsKeyClick" />
                     </StackPanel>
                 </Grid>
-                <Border x:Name="T2D3" Height="1" Background="#999999" />
+                <Border x:Name="T2D3" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,9">
                     <Grid.ColumnDefinitions>
@@ -242,9 +242,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblCodeshare" Text="　　コードシェア便を集約" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="CodeshareBtn" Grid.Column="1" Width="140" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleCodeshareClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleCodeshareClick" />
                 </Grid>
-                <Border x:Name="T2D4" Height="1" Background="#999999" />
+                <Border x:Name="T2D4" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,9">
                     <Grid.ColumnDefinitions>
@@ -253,9 +253,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblHidePast" Text="　　10分以上前の過去便を非表示" FontSize="14.5" VerticalAlignment="Center" />
                     <Button x:Name="HidePastBtn" Grid.Column="1" Width="140" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleHidePastClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleHidePastClick" />
                 </Grid>
-                <Border x:Name="T2D5" Height="1" Background="#999999" />
+                <Border x:Name="T2D5" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -264,9 +264,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblAirportAuto" Text="　空港発着の自動更新（10分ごと）" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="AirportAutoBtn" Grid.Column="1" Width="140" Height="36"
-                            CornerRadius="0" BorderThickness="1" Click="OnToggleAirportAutoClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnToggleAirportAutoClick" />
                 </Grid>
-                <Border x:Name="T2D6" Height="1" Background="#999999" />
+                <Border x:Name="T2D6" Height="1" Background="#D8D2C0" />
 
                 <TextBlock x:Name="AirLabsPrivacyNote"
                            Text="API キーは Windows の DPAPI（CurrentUser スコープ）で暗号化保存され、画面表示・ログ・バックアップには含めません。"
@@ -278,7 +278,7 @@
         <ScrollViewer x:Name="Tab3Panel" Grid.Row="4" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
             <StackPanel Padding="22,14" MaxWidth="920" HorizontalAlignment="Stretch" Spacing="0">
                 <TextBlock x:Name="SecMapCache" Text="地図・キャッシュ" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
-                <Border x:Name="SecMapCacheLine" Height="2" Background="#999999" />
+                <Border x:Name="SecMapCacheLine" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -291,14 +291,14 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button x:Name="SyncCurrentBtn" Content="現在の空域" Width="110" Height="36"
-                                CornerRadius="0" BorderThickness="1" Click="OnSyncCurrentTilesClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnSyncCurrentTilesClick" />
                         <Button x:Name="SyncAllBtn" Content="全空域" Width="90" Height="36"
-                                CornerRadius="0" BorderThickness="1" Click="OnSyncAllTilesClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnSyncAllTilesClick" />
                         <Button x:Name="CancelSyncBtn" Content="中止" Width="80" Height="36"
-                                CornerRadius="0" BorderThickness="1" Visibility="Collapsed" Click="OnCancelSyncClick" />
+                                CornerRadius="6" BorderThickness="1" Visibility="Collapsed" Click="OnCancelSyncClick" />
                     </StackPanel>
                 </Grid>
-                <Border x:Name="T3D1" Height="1" Background="#999999" />
+                <Border x:Name="T3D1" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -307,18 +307,18 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="LblCacheManage" Text="　キャッシュ管理（上限 100 MB）" FontSize="15" />
-                        <TextBlock x:Name="CacheSummaryText" Text="　　集計中…" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock x:Name="CacheSummaryText" Text="　　集計中…" FontSize="12.5" Typography.NumeralAlignment="Tabular" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button x:Name="VerifyCacheBtn" Content="破損検証" Width="96" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnVerifyCacheClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnVerifyCacheClick" />
                         <Button x:Name="ClearTilesBtn" Content="タイル削除" Width="96" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnClearTilesClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnClearTilesClick" />
                         <Button x:Name="ClearBgBtn" Content="背景削除" Width="90" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnClearBgClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnClearBgClick" />
                     </StackPanel>
                 </Grid>
-                <Border x:Name="T3D2" Height="1" Background="#999999" />
+                <Border x:Name="T3D2" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -331,12 +331,12 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button x:Name="FetchAirportsBtn" Content="取得して更新" Width="120" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnFetchAirportsClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnFetchAirportsClick" />
                         <Button x:Name="ImportAirportsBtn" Content="JSON読込" Width="96" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnImportAirportsClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnImportAirportsClick" />
                     </StackPanel>
                 </Grid>
-                <Border x:Name="T3D3" Height="1" Background="#999999" />
+                <Border x:Name="T3D3" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -349,15 +349,15 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button x:Name="ExportBackupBtn" Content="エクスポート" Width="116" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnExportBackupClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnExportBackupClick" />
                         <Button x:Name="ImportBackupBtn" Content="インポート" Width="106" Height="34"
-                                CornerRadius="0" BorderThickness="1" Click="OnImportBackupClick" />
+                                CornerRadius="6" BorderThickness="1" Click="OnImportBackupClick" />
                     </StackPanel>
                 </Grid>
-                <Border x:Name="T3D4" Height="1" Background="#999999" />
+                <Border x:Name="T3D4" Height="1" Background="#D8D2C0" />
 
                 <TextBlock x:Name="SecInfo" Text="情報" FontSize="16" FontWeight="Bold" Margin="0,20,0,6" />
-                <Border x:Name="SecInfoLine" Height="2" Background="#999999" />
+                <Border x:Name="SecInfoLine" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -366,9 +366,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblCredits" Text="　出典・利用条件" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="CreditsBtn" Grid.Column="1" Content="開く" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnShowCreditsClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnShowCreditsClick" />
                 </Grid>
-                <Border x:Name="T3D5" Height="1" Background="#999999" />
+                <Border x:Name="T3D5" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -377,9 +377,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="LblDeviceInfo" Text="　版・端末情報" FontSize="15" VerticalAlignment="Center" />
                     <Button x:Name="DeviceInfoBtn" Grid.Column="1" Content="表示" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnShowDeviceInfoClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnShowDeviceInfoClick" />
                 </Grid>
-                <Border x:Name="T3D6" Height="1" Background="#999999" />
+                <Border x:Name="T3D6" Height="1" Background="#D8D2C0" />
 
                 <Grid Padding="4,10">
                     <Grid.ColumnDefinitions>
@@ -388,12 +388,12 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="LblUpdateCheck" Text="　アップデート確認" FontSize="15" />
-                        <TextBlock x:Name="CurrentVersionText" FontSize="12.5" />
+                        <TextBlock x:Name="CurrentVersionText" FontSize="12.5" Typography.NumeralAlignment="Tabular" />
                     </StackPanel>
                     <Button x:Name="CheckUpdateBtn" Grid.Column="1" Content="確認" Width="120" Height="34"
-                            CornerRadius="0" BorderThickness="1" Click="OnCheckUpdateClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnCheckUpdateClick" />
                 </Grid>
-                <Border x:Name="T3D7" Height="1" Background="#999999" />
+                <Border x:Name="T3D7" Height="1" Background="#D8D2C0" />
             </StackPanel>
         </ScrollViewer>
     </Grid>

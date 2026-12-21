@@ -141,30 +141,26 @@ public static class MapBackgroundModel
                     var screenPaths = new List<MapVectorPath>(feat.Paths.Count);
                     foreach (var path in feat.Paths)
                     {
-                        var pointCount = path.Points.Length / 2;
-                        if (pointCount < 2)
+                        if (path.Points.Length / 2 < 2)
                         {
                             continue;
                         }
 
-                        var screenPoints = new PointD[pointCount];
-                        for (var i = 0; i < pointCount; i++)
+                        if (pass.Kind == MapRenderKind.Coastline)
                         {
-                            var fx = tile.X + path.Points[i * 2] / (double)RadarProjection.TileExtent;
-                            var fy = tile.Y + path.Points[i * 2 + 1] / (double)RadarProjection.TileExtent;
-                            var latLon = RadarProjection.TileFractionToLonLat(fx, fy, tile.Z);
-                            screenPoints[i] = RadarProjection.LatLonToScreen(
-                                profile.Lat,
-                                profile.Lon,
-                                latLon.Latitude,
-                                latLon.Longitude,
-                                rangeKm,
-                                cx,
-                                cy,
-                                r);
+                            // MVT タイル境界でクリップされた海域ポリゴンの外周辺（縦横の直線）を除外する。
+                            var interiorRuns = ExtractInteriorCoastlineRuns(path);
+                            foreach (var run in interiorRuns)
+                            {
+                                var projected = ProjectTilePoints(run.Points, tile, profile, rangeKm, cx, cy, r);
+                                screenPaths.Add(new MapVectorPath(projected, run.Closed));
+                            }
                         }
-
-                        screenPaths.Add(new MapVectorPath(screenPoints, path.Closed));
+                        else
+                        {
+                            var projected = ProjectTilePoints(path.Points, tile, profile, rangeKm, cx, cy, r);
+                            screenPaths.Add(new MapVectorPath(projected, path.Closed));
+                        }
                     }
 
                     if (screenPaths.Count > 0)
@@ -176,6 +172,131 @@ public static class MapBackgroundModel
         }
 
         return new MapBackgroundScene(key, cx, cy, r, rangeKm, layers, features, orderedTiles.Count);
+    }
+
+    private static PointD[] ProjectTilePoints(
+        int[] points,
+        TileCoord tile,
+        AirspaceProfile profile,
+        int rangeKm,
+        double cx,
+        double cy,
+        double r)
+    {
+        var pointCount = points.Length / 2;
+        var screenPoints = new PointD[pointCount];
+        for (var i = 0; i < pointCount; i++)
+        {
+            var fx = tile.X + points[i * 2] / (double)RadarProjection.TileExtent;
+            var fy = tile.Y + points[i * 2 + 1] / (double)RadarProjection.TileExtent;
+            var latLon = RadarProjection.TileFractionToLonLat(fx, fy, tile.Z);
+            screenPoints[i] = RadarProjection.LatLonToScreen(
+                profile.Lat,
+                profile.Lon,
+                latLon.Latitude,
+                latLon.Longitude,
+                rangeKm,
+                cx,
+                cy,
+                r);
+        }
+
+        return screenPoints;
+    }
+
+    /// <summary>
+    /// タイル外周またはバッファ外側に沿う境界辺かどうかを判定する。
+    /// </summary>
+    private static bool IsTileBoundaryEdge(int x0, int y0, int x1, int y1)
+    {
+        const int minBound = 2;
+        const int maxBound = RadarProjection.TileExtent - 2;
+        return (x0 <= minBound && x1 <= minBound)
+            || (x0 >= maxBound && x1 >= maxBound)
+            || (y0 <= minBound && y1 <= minBound)
+            || (y0 >= maxBound && y1 >= maxBound);
+    }
+
+    /// <summary>
+    /// 海域ポリゴン外周からタイル境界辺を除いた連続線分（真の海岸線）を抽出する。
+    /// 全辺がタイル内側にある閉パス（島など）は閉じたまま返す。
+    /// </summary>
+    private static List<CachedTilePath> ExtractInteriorCoastlineRuns(CachedTilePath path)
+    {
+        var n = path.Points.Length / 2;
+        var edgeCount = path.Closed ? n : n - 1;
+        if (edgeCount <= 0)
+        {
+            return [];
+        }
+
+        var runs = new List<List<int>>();
+        List<int>? current = null;
+        var droppedAny = false;
+
+        for (var i = 0; i < edgeCount; i++)
+        {
+            var next = (i + 1) % n;
+            var x0 = path.Points[i * 2];
+            var y0 = path.Points[i * 2 + 1];
+            var x1 = path.Points[next * 2];
+            var y1 = path.Points[next * 2 + 1];
+
+            if (IsTileBoundaryEdge(x0, y0, x1, y1))
+            {
+                droppedAny = true;
+                current = null;
+                continue;
+            }
+
+            if (current is null)
+            {
+                current = [x0, y0, x1, y1];
+                runs.Add(current);
+            }
+            else
+            {
+                current.Add(x1);
+                current.Add(y1);
+            }
+        }
+
+        if (runs.Count == 0)
+        {
+            return [];
+        }
+
+        if (!droppedAny && path.Closed)
+        {
+            return [path];
+        }
+
+        // 閉パスで先頭ランと末尾ランが頂点 0 で繋がる場合は 1 本へ結合する。
+        if (path.Closed && runs.Count >= 2)
+        {
+            var first = runs[0];
+            var last = runs[^1];
+            if (last[^2] == first[0] && last[^1] == first[1])
+            {
+                for (var i = 2; i < first.Count; i++)
+                {
+                    last.Add(first[i]);
+                }
+
+                runs.RemoveAt(0);
+            }
+        }
+
+        var result = new List<CachedTilePath>(runs.Count);
+        foreach (var run in runs)
+        {
+            if (run.Count >= 4)
+            {
+                result.Add(new CachedTilePath(run.ToArray(), Closed: false));
+            }
+        }
+
+        return result;
     }
 
     /// <summary>

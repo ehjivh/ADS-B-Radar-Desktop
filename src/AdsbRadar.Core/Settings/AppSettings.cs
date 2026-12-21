@@ -7,7 +7,7 @@ using AdsbRadar.Core.Profiles;
 namespace AdsbRadar.Core.Settings;
 
 /// <summary>
-/// 表示テーマ。既定は OS 連動の Auto。
+/// 表示テーマ。既定は OS 連動の Auto。Monochrome は Kindle 版由来の白黒表示。
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ThemeMode>))]
 public enum ThemeMode
@@ -15,6 +15,7 @@ public enum ThemeMode
     Auto,
     Light,
     Dark,
+    Monochrome,
 }
 
 /// <summary>

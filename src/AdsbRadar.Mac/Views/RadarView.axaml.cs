@@ -31,19 +31,20 @@ public partial class RadarView : UserControl
     public void ApplyTheme(ThemePalette palette)
     {
         RootGrid.Background = palette.BackgroundBrush;
-        HeaderBorder.Background = palette.BackgroundBrush;
-        HeaderDivider.Background = palette.StrongDividerBrush;
+        HeaderBorder.Background = palette.SurfaceBrush;
+        HeaderDivider.Background = palette.DividerBrush;
         PaneDivider.Background = palette.DividerBrush;
+        RightPaneScroll.Background = palette.SurfaceBrush;
         PaneSectionLine.Background = palette.DividerBrush;
 
         ProfileNameText.Foreground = palette.ForegroundBrush;
-        ProfileArrowText.Foreground = palette.LabelGrayBrush;
-        FetchStatusText.Foreground = _state?.RadarError is not null ? palette.ForegroundBrush : palette.LabelGrayBrush;
+        ProfileArrowText.Foreground = palette.MutedTextBrush;
+        FetchStatusText.Foreground = _state?.RadarError is not null ? palette.DangerBrush : palette.LabelGrayBrush;
 
         RangeHeading.Foreground = palette.ForegroundBrush;
         SelectedHeading.Foreground = palette.ForegroundBrush;
         NoSelectionText.Foreground = palette.MutedTextBrush;
-        SelTitleText.Foreground = palette.ForegroundBrush;
+        SelTitleText.Foreground = palette.SelectedAircraftBrush;
         SelHintText.Foreground = palette.MutedTextBrush;
 
         foreach (var lbl in new[] { SelLblDist, SelLblAlt, SelLblSpd, SelLblIcao })
@@ -53,13 +54,13 @@ public partial class RadarView : UserControl
         foreach (var div in new[] { SelDiv0, SelDiv1, SelDiv2, SelDiv3, SelDiv4 })
             div.Background = palette.DividerBrush;
 
-        ManualRefreshBtn.Background = palette.BackgroundBrush;
+        ManualRefreshBtn.Background = palette.SurfaceBrush;
         ManualRefreshBtn.Foreground = palette.ForegroundBrush;
         ManualRefreshBtn.BorderBrush = palette.DividerBrush;
 
-        OpenDetailBtn.Background = palette.BackgroundBrush;
-        OpenDetailBtn.Foreground = palette.ForegroundBrush;
-        OpenDetailBtn.BorderBrush = palette.StrongDividerBrush;
+        OpenDetailBtn.Background = palette.SurfaceBrush;
+        OpenDetailBtn.Foreground = palette.AccentBrush;
+        OpenDetailBtn.BorderBrush = palette.AccentBrush;
 
         UpdateRangeButtons(palette);
         UpdateCanvas();
@@ -94,7 +95,8 @@ public partial class RadarView : UserControl
             _state.CurrentMapScene,
             _state.IsMapGenerating,
             _state.AirportDataset,
-            _state.Palette);
+            _state.Palette,
+            _state.GetAircraftTrailsSnapshot());
     }
 
     private void UpdateHeaderStatus()
@@ -106,6 +108,8 @@ public partial class RadarView : UserControl
             FetchStatusText.Text = _state.LastRadarFetchEpoch.HasValue
                 ? $"取得中…（前回 {DisplayFormatHelper.FormatLocalTime(_state.LastRadarFetchEpoch.Value)}）"
                 : "取得中…";
+            FetchStatusText.Foreground = _state.Palette.LabelGrayBrush;
+            FetchStatusText.FontWeight = FontWeight.Normal;
             return;
         }
 
@@ -115,7 +119,8 @@ public partial class RadarView : UserControl
                 ? $"前回 {DisplayFormatHelper.FormatLocalTime(_state.LastRadarFetchEpoch.Value)}・{DisplayFormatHelper.FormatElapsed(_state.LastRadarFetchEpoch)}"
                 : "未取得";
             FetchStatusText.Text = $"取得失敗（{prev}）：{_state.RadarError}";
-            FetchStatusText.Foreground = _state.Palette.ForegroundBrush;
+            FetchStatusText.Foreground = _state.Palette.DangerBrush;
+            FetchStatusText.FontWeight = FontWeight.SemiBold;
             return;
         }
 
@@ -124,11 +129,13 @@ public partial class RadarView : UserControl
             FetchStatusText.Text =
                 $"取得 {DisplayFormatHelper.FormatLocalTime(_state.LastRadarFetchEpoch.Value)}（{DisplayFormatHelper.FormatElapsed(_state.LastRadarFetchEpoch)}）";
             FetchStatusText.Foreground = _state.Palette.LabelGrayBrush;
+            FetchStatusText.FontWeight = FontWeight.Normal;
         }
         else
         {
             FetchStatusText.Text = "未取得";
             FetchStatusText.Foreground = _state.Palette.LabelGrayBrush;
+            FetchStatusText.FontWeight = FontWeight.Normal;
         }
     }
 
@@ -147,9 +154,9 @@ public partial class RadarView : UserControl
         foreach (var (btn, km) in buttons)
         {
             bool active = km == activeRange;
-            btn.Background = active ? palette.BadgeBackgroundBrush : palette.BackgroundBrush;
-            btn.Foreground = active ? palette.BadgeForegroundBrush : palette.ForegroundBrush;
-            btn.BorderBrush = active ? palette.StrongDividerBrush : palette.DividerBrush;
+            btn.Background = active ? palette.AccentBrush : palette.SurfaceBrush;
+            btn.Foreground = active ? palette.AccentForegroundBrush : palette.ForegroundBrush;
+            btn.BorderBrush = active ? palette.AccentBrush : palette.DividerBrush;
             btn.FontWeight = active ? FontWeight.Bold : FontWeight.Normal;
         }
     }

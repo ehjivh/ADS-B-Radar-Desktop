@@ -9,6 +9,7 @@ using AdsbRadar.Core.Http;
 using AdsbRadar.Core.Profiles;
 using AdsbRadar.Core.Routes;
 using AdsbRadar.Core.Settings;
+using AdsbRadar.Core.Theme;
 using AdsbRadar.Core.Tiles;
 using AdsbRadar.Core.Updates;
 
@@ -894,6 +895,140 @@ internal static class Program
 
             var summary = ReleaseUpdateChecker.SummarizeNotes(rel!.Notes);
             TestRunner.Assert(summary is not null && summary.Contains("・Windows 版追加", StringComparison.Ordinal) && !summary.Contains("https://example.invalid", StringComparison.Ordinal), "notes summarized");
+        });
+
+        // ------------------------------------------------------------------
+        // 13. テーマ設定・配色正本・距離リング／速度ベクトル・海岸線境界除外
+        // ------------------------------------------------------------------
+        t.Run("テーマ設定: Monochrome 往復・既存設定互換・解決規則", () =>
+        {
+            var mono = new AppSettings { Theme = ThemeMode.Monochrome };
+            var encoded = mono.Encode();
+            TestRunner.Assert(encoded.Contains("\"Monochrome\"", StringComparison.Ordinal), "mono serialized");
+            TestRunner.Assert(AppSettings.TryDecode(encoded, out var decoded, out _), "mono decode");
+            TestRunner.AssertEqual(decoded!.Theme, ThemeMode.Monochrome, "mono roundtrip");
+
+            TestRunner.Assert(AppSettings.TryDecode("""{"version":1,"theme":"Light"}""", out var legacyLight, out _), "legacy light");
+            TestRunner.AssertEqual(legacyLight!.Theme, ThemeMode.Light, "legacy light value");
+            TestRunner.Assert(AppSettings.TryDecode("""{"version":1,"theme":"UnknownTheme"}""", out _, out _) == false, "invalid enum rejected");
+            TestRunner.Assert(AppSettings.TryDecode("""{"version":1}""", out var noTheme, out _), "missing theme defaults");
+            TestRunner.AssertEqual(noTheme!.Theme, ThemeMode.Auto, "missing theme auto");
+
+            TestRunner.AssertEqual(ThemeColorSchemes.Resolve(ThemeMode.Auto, systemIsDark: false), ResolvedTheme.Light, "auto light");
+            TestRunner.AssertEqual(ThemeColorSchemes.Resolve(ThemeMode.Auto, systemIsDark: true), ResolvedTheme.Dark, "auto dark");
+            TestRunner.AssertEqual(ThemeColorSchemes.Resolve(ThemeMode.Monochrome, systemIsDark: true), ResolvedTheme.Monochrome, "mono stays mono");
+        });
+
+        t.Run("配色正本: Hex 解析・高度帯境界・昇降／遅延分類・WCAG AA コントラスト", () =>
+        {
+            var rgb = ThemeColorParser.ParseHex("#F7F3E8");
+            TestRunner.AssertEqual((rgb.A, rgb.R, rgb.G, rgb.B), ((byte)255, (byte)0xF7, (byte)0xF3, (byte)0xE8), "rgb hex");
+            var argb = ThemeColorParser.ParseHex("#DCFFFDF6");
+            TestRunner.AssertEqual((argb.A, argb.R, argb.G, argb.B), ((byte)0xDC, (byte)0xFF, (byte)0xFD, (byte)0xF6), "argb hex");
+
+            var badThrown = false;
+            try { ThemeColorParser.ParseHex("FFFFFF"); } catch (FormatException) { badThrown = true; }
+            TestRunner.Assert(badThrown, "invalid hex throws");
+
+            var light = ThemeColorSchemes.Light;
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(light, true, 10000), light.AltitudeGround, "ground color");
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(light, false, 9999), light.AltitudeLow, "low alt");
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(light, false, 10000), light.AltitudeMidLow, "mid low alt");
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(light, false, 25000), light.AltitudeMidHigh, "mid high alt");
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(light, false, 35000), light.AltitudeHigh, "high alt");
+
+            var mono = ThemeColorSchemes.Monochrome;
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(mono, false, 35000), mono.Foreground, "mono fg");
+            TestRunner.AssertEqual(ThemeColorSchemes.ResolveAltitudeHex(mono, true, null), mono.AltitudeGround, "mono ground");
+
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyVerticalRate(200), VerticalRateTrend.Climbing, "climb");
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyVerticalRate(-200), VerticalRateTrend.Descending, "descent");
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyVerticalRate(32), VerticalRateTrend.Level, "level");
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyVerticalRate(null), VerticalRateTrend.Level, "null level");
+
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyDelay(0), DelaySeverity.None, "delay none");
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyDelay(10), DelaySeverity.Minor, "delay minor");
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyDelay(20), DelaySeverity.Moderate, "delay moderate");
+            TestRunner.AssertEqual(ThemeColorSchemes.ClassifyDelay(30), DelaySeverity.Severe, "delay severe");
+
+            foreach (var (name, spec) in new[] { ("Light", ThemeColorSchemes.Light), ("Dark", ThemeColorSchemes.Dark), ("Monochrome", ThemeColorSchemes.Monochrome) })
+            {
+                var bg = ThemeColorParser.ParseHex(spec.Background);
+                var surf = ThemeColorParser.ParseHex(spec.Surface);
+                var fg = ThemeColorParser.ParseHex(spec.Foreground);
+                var muted = ThemeColorParser.ParseHex(spec.MutedText);
+                TestRunner.Assert(ThemeColorParser.ComputeContrastRatio(fg, bg) >= 4.5, $"{name} fg/bg AA");
+                TestRunner.Assert(ThemeColorParser.ComputeContrastRatio(fg, surf) >= 4.5, $"{name} fg/surface AA");
+                TestRunner.Assert(ThemeColorParser.ComputeContrastRatio(muted, bg) >= 4.5, $"{name} muted/bg AA");
+                TestRunner.Assert(ThemeColorParser.ComputeContrastRatio(muted, surf) >= 4.5, $"{name} muted/surface AA");
+            }
+
+            // 全3テーマの全 hex 文字列プロパティ（58 × 3 = 174 値）が ParseHex を通ることと ForTheme 対応を確認
+            var colorProps = typeof(ThemePaletteSpec).GetProperties()
+                .Where(p => p.PropertyType == typeof(string))
+                .ToList();
+            TestRunner.AssertEqual(colorProps.Count, 58, "palette spec color property count");
+            foreach (var (resolved, expected) in new[]
+                     {
+                         (ResolvedTheme.Light, ThemeColorSchemes.Light),
+                         (ResolvedTheme.Dark, ThemeColorSchemes.Dark),
+                         (ResolvedTheme.Monochrome, ThemeColorSchemes.Monochrome),
+                     })
+            {
+                TestRunner.Assert(ReferenceEquals(ThemeColorSchemes.ForTheme(resolved), expected), $"ForTheme {resolved}");
+                foreach (var prop in colorProps)
+                {
+                    var hex = (string?)prop.GetValue(expected);
+                    TestRunner.Assert(!string.IsNullOrEmpty(hex), $"{resolved}.{prop.Name} not empty");
+                    _ = ThemeColorParser.ParseHex(hex!);
+                }
+            }
+        });
+
+        t.Run("レーダー補助: 切りのよい距離リング刻み・速度ベクトル計算", () =>
+        {
+            var r50 = RadarProjection.GetRangeRingDistancesKm(50);
+            TestRunner.AssertEqual(string.Join(",", r50), "10,20,30,40,50", "50km rings");
+            var r100 = RadarProjection.GetRangeRingDistancesKm(100);
+            TestRunner.AssertEqual(string.Join(",", r100), "25,50,75,100", "100km rings");
+            var r30 = RadarProjection.GetRangeRingDistancesKm(30);
+            TestRunner.AssertEqual(string.Join(",", r30), "10,20,30", "30km rings");
+            var r10 = RadarProjection.GetRangeRingDistancesKm(10);
+            TestRunner.AssertEqual(string.Join(",", r10), "2,4,6,8,10", "10km rings");
+            var r200 = RadarProjection.GetRangeRingDistancesKm(200);
+            TestRunner.AssertEqual(string.Join(",", r200), "50,100,150,200", "200km rings");
+
+            var endNorth = RadarProjection.ComputeVelocityVectorEnd(100, 100, 450, 0, 50, 250);
+            TestRunner.Assert(endNorth.HasValue && Math.Abs(endNorth.Value.X - 100) < 0.01 && endNorth.Value.Y < 100, "north vector");
+            var endFast = RadarProjection.ComputeVelocityVectorEnd(100, 100, 50000, 90, 50, 200);
+            TestRunner.Assert(endFast.HasValue && Math.Abs((endFast.Value.X - 100) - 70.0) < 0.01, "vector clamped 35%");
+            TestRunner.Assert(!RadarProjection.ComputeVelocityVectorEnd(100, 100, 0, 90, 50, 200).HasValue, "zero speed null");
+        });
+
+        t.Run("背景モデル: 海岸線タイル境界辺の除去と内側島の保持", () =>
+        {
+            var profile = ProfileCatalog.Builtins[0];
+            var tile = new TileCoord(10, 897, 407);
+            var cached = new CachedTile(
+                [
+                    // 全面海タイル（4辺すべて境界上）→ 海岸線は 0 本になるべき
+                    new CachedTileFeature("WA", 5101, [new CachedTilePath([0, 0, 4096, 0, 4096, 4096, 0, 4096], true)]),
+                    // タイル内側の島（全辺が内側）→ 閉パスとして保持
+                    new CachedTileFeature("WA", 5101, [new CachedTilePath([500, 500, 1000, 500, 1000, 1000, 500, 1000], true)]),
+                ],
+                new CachedTileMetadata("\"e\"", 100));
+            var scene = MapBackgroundModel.BuildRadarScene(
+                profile,
+                50,
+                new EffectiveMapLayers(true, false, false, false, false),
+                800,
+                new Dictionary<TileCoord, CachedTile> { [tile] = cached });
+
+            var waterFills = scene.Features.Where(f => f.Kind == MapRenderKind.WaterFill).ToList();
+            var coastlines = scene.Features.Where(f => f.Kind == MapRenderKind.Coastline).ToList();
+            TestRunner.AssertEqual(waterFills.Count, 2, "both water fills kept");
+            TestRunner.AssertEqual(coastlines.Count, 1, "full-tile boundary dropped");
+            TestRunner.Assert(coastlines[0].Paths[0].Closed, "interior island stays closed");
         });
 
         Console.WriteLine($"結果: 成功 {t.Passed} 件 / 失敗 {t.Failed} 件");

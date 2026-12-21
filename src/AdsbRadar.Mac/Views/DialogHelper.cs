@@ -1,6 +1,7 @@
 using AdsbRadar.Mac.Rendering;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -8,7 +9,7 @@ using Avalonia.Styling;
 namespace AdsbRadar.Mac.Views;
 
 /// <summary>
-/// モノクロ高コントラスト配色のモーダルダイアログ生成ヘルパー。
+/// テーマ配色に対応したモーダルダイアログ生成ヘルパー。
 /// </summary>
 public static class DialogHelper
 {
@@ -19,7 +20,7 @@ public static class DialogHelper
         ThemePalette palette,
         bool canResize = false)
     {
-        return new Window
+        var window = new Window
         {
             Title = title,
             Width = width,
@@ -30,6 +31,8 @@ public static class DialogHelper
             FontFamily = ThemePalette.DefaultFontFamily,
             RequestedThemeVariant = palette.IsDark ? ThemeVariant.Dark : ThemeVariant.Light,
         };
+        TextElement.SetFontFeatures(window, ThemePalette.TabularFontFeatures);
+        return window;
     }
 
     public static Button CreateStyledButton(
@@ -44,11 +47,11 @@ public static class DialogHelper
             MinWidth = minWidth,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            Foreground = primary ? palette.BadgeForegroundBrush : palette.ForegroundBrush,
-            Background = primary ? palette.BadgeBackgroundBrush : palette.BackgroundBrush,
-            BorderBrush = primary ? palette.StrongDividerBrush : palette.DividerBrush,
+            Foreground = primary ? palette.AccentForegroundBrush : palette.ForegroundBrush,
+            Background = primary ? palette.AccentBrush : palette.SurfaceBrush,
+            BorderBrush = primary ? palette.AccentBrush : palette.DividerBrush,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(0),
+            CornerRadius = new CornerRadius(ThemePalette.CornerRadiusPx),
             Padding = new Thickness(12, 6),
         };
     }

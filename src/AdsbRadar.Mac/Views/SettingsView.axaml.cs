@@ -51,16 +51,16 @@ public partial class SettingsView : UserControl
     public void ApplyTheme(ThemePalette palette)
     {
         RootGrid.Background = palette.BackgroundBrush;
-        HeaderBorder.Background = palette.BackgroundBrush;
-        HeaderDivider.Background = palette.StrongDividerBrush;
-        SubTabBar.Background = palette.BackgroundBrush;
+        HeaderBorder.Background = palette.SurfaceBrush;
+        HeaderDivider.Background = palette.DividerBrush;
+        SubTabBar.Background = palette.SurfaceBrush;
         SubTabDivider.Background = palette.DividerBrush;
         SubTabSep1.Background = palette.DividerBrush;
         SubTabSep2.Background = palette.DividerBrush;
         HeaderText.Foreground = palette.ForegroundBrush;
 
         foreach (var sec in new[] { SecAirspace, SecDisplay, SecPolling, SecMapCache, SecInfo })
-            sec.Foreground = palette.LabelGrayBrush;
+            sec.Foreground = palette.AccentBrush;
         foreach (var line in new[] { SecAirspaceLine, SecDisplayLine, SecPollingLine, SecMapCacheLine, SecInfoLine })
             line.Background = palette.DividerBrush;
 
@@ -81,7 +81,7 @@ public partial class SettingsView : UserControl
             AirportDataStatusText, BackupNoteText, CurrentVersionText
         })
         {
-            note.Foreground = palette.LabelGrayBrush;
+            note.Foreground = palette.MutedTextBrush;
         }
 
         foreach (var div in new[]
@@ -105,7 +105,7 @@ public partial class SettingsView : UserControl
             CreditsBtn, DeviceInfoBtn, CheckUpdateBtn
         })
         {
-            btn.Background = palette.BackgroundBrush;
+            btn.Background = palette.SurfaceBrush;
             btn.Foreground = palette.ForegroundBrush;
             btn.BorderBrush = palette.DividerBrush;
         }
@@ -121,8 +121,9 @@ public partial class SettingsView : UserControl
         WriteBackRangeBtn.Content = OnOff(s.WriteBackRange);
         ThemeBtn.Content = s.Theme switch
         {
-            ThemeMode.Light => "ライト",
-            ThemeMode.Dark => "ダーク",
+            ThemeMode.Light => "ライト（航空図）",
+            ThemeMode.Dark => "ダーク（夜間図）",
+            ThemeMode.Monochrome => "モノクロ",
             _ => "自動（OS連動）"
         };
         MaxLabelsBtn.Content = s.MaxLabels.ToString();
@@ -184,8 +185,8 @@ public partial class SettingsView : UserControl
 
     private static void ApplySubTabStyle(Button btn, bool active, ThemePalette palette)
     {
-        btn.Background = active ? palette.BadgeBackgroundBrush : Brushes.Transparent;
-        btn.Foreground = active ? palette.BadgeForegroundBrush : palette.ForegroundBrush;
+        btn.Background = active ? palette.AccentBrush : Brushes.Transparent;
+        btn.Foreground = active ? palette.AccentForegroundBrush : palette.ForegroundBrush;
         btn.FontWeight = active ? FontWeight.Bold : FontWeight.Normal;
     }
 
@@ -221,6 +222,7 @@ public partial class SettingsView : UserControl
         {
             ThemeMode.Auto => ThemeMode.Light,
             ThemeMode.Light => ThemeMode.Dark,
+            ThemeMode.Dark => ThemeMode.Monochrome,
             _ => ThemeMode.Auto
         };
         _state.ApplySettingsChanged();

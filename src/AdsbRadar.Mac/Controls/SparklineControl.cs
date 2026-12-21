@@ -9,7 +9,7 @@ namespace AdsbRadar.Mac.Controls;
 
 /// <summary>
 /// 便詳細画面の高度履歴スパークラインを Avalonia DrawingContext で描画するカスタムコントロール。
-/// 欠測区間は線を引かず、枠内には数値ラベルを描かない（最高・最低・現在は枠外見出しで表示）。
+/// 欠測区間は線を引かず、連続区間の下側をアクセント色のグラデーションで塗る。
 /// </summary>
 public sealed class SparklineControl : Control
 {
@@ -41,18 +41,41 @@ public sealed class SparklineControl : Control
         try
         {
             var palette = _palette;
-            var bgBrush = new SolidColorBrush(palette.Background);
-            var fgBrush = new SolidColorBrush(palette.Foreground);
+            var surfaceBrush = new SolidColorBrush(palette.Surface);
+            var accentBrush = new SolidColorBrush(palette.Accent);
             var mutedBrush = new SolidColorBrush(palette.MutedText);
-            var framePen = new Pen(new SolidColorBrush(palette.StrongDivider), 2.0);
-            var linePen = new Pen(fgBrush, 2.5);
+            var framePen = new Pen(new SolidColorBrush(palette.Divider), 1.0);
+            var gridColor = Color.FromArgb(90, palette.Divider.R, palette.Divider.G, palette.Divider.B);
+            var gridPen = new Pen(new SolidColorBrush(gridColor), 1.0);
+            var linePen = new Pen(accentBrush, 2.2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            var areaBrush = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops =
+                [
+                    new GradientStop(palette.SparklineFillTop, 0.0),
+                    new GradientStop(palette.SparklineFillBottom, 1.0),
+                ],
+            };
 
-            context.DrawRectangle(bgBrush, null, new Rect(0, 0, width, height));
-            context.DrawRectangle(null, framePen, new Rect(1.0, 1.0, width - 2.0, height - 2.0));
+            var outerRect = new RoundedRect(
+                new Rect(0.5, 0.5, width - 1.0, height - 1.0),
+                ThemePalette.CornerRadiusPx,
+                ThemePalette.CornerRadiusPx);
+            context.DrawRectangle(surfaceBrush, framePen, outerRect);
 
-            const double pad = 10.0;
+            const double pad = 12.0;
             int innerW = (int)Math.Max(10, width - pad * 2.0);
             int innerH = (int)Math.Max(10, height - pad * 2.0);
+            double baselineY = pad + innerH;
+
+            // 薄い水平補助線（25% / 50% / 75%）
+            for (int i = 1; i <= 3; i++)
+            {
+                double gy = pad + innerH * i / 4.0;
+                context.DrawLine(gridPen, new Point(pad, gy), new Point(pad + innerW, gy));
+            }
 
             var sparkline = AircraftHistoryBuffer.BuildSparkline(
                 _samples,
@@ -68,7 +91,7 @@ public sealed class SparklineControl : Control
                     CultureInfo.CurrentUICulture,
                     FlowDirection.LeftToRight,
                     tf,
-                    14.0,
+                    13.5,
                     mutedBrush);
                 context.DrawText(
                     emptyFt,
@@ -84,27 +107,48 @@ public sealed class SparklineControl : Control
                 if (segment.Count == 1)
                 {
                     var p = segment[0];
-                    context.DrawRectangle(fgBrush, null, new Rect(pad + p.X - 3.5, pad + p.Y - 3.5, 7.0, 7.0));
+                    context.DrawEllipse(accentBrush, null, new Point(pad + p.X, pad + p.Y), 3.5, 3.5);
                     lastPoint = p;
                     continue;
                 }
 
-                for (int i = 1; i < segment.Count; i++)
+                // 連続区間の下側グラデーション塗り（欠測区間は繋がない）
+                var areaGeo = new StreamGeometry();
+                using (var gc = areaGeo.Open())
                 {
-                    var prev = segment[i - 1];
-                    var curr = segment[i];
-                    context.DrawLine(
-                        linePen,
-                        new Point(pad + prev.X, pad + prev.Y),
-                        new Point(pad + curr.X, pad + curr.Y));
+                    gc.BeginFigure(new Point(pad + segment[0].X, baselineY), isFilled: true);
+                    for (int i = 0; i < segment.Count; i++)
+                    {
+                        gc.LineTo(new Point(pad + segment[i].X, pad + segment[i].Y));
+                    }
+                    gc.LineTo(new Point(pad + segment[^1].X, baselineY));
+                    gc.EndFigure(isClosed: true);
                 }
+                context.DrawGeometry(areaBrush, null, areaGeo);
+
+                var lineGeo = new StreamGeometry();
+                using (var gc = lineGeo.Open())
+                {
+                    gc.BeginFigure(new Point(pad + segment[0].X, pad + segment[0].Y), isFilled: false);
+                    for (int i = 1; i < segment.Count; i++)
+                    {
+                        gc.LineTo(new Point(pad + segment[i].X, pad + segment[i].Y));
+                    }
+                    gc.EndFigure(isClosed: false);
+                }
+                context.DrawGeometry(null, linePen, lineGeo);
                 lastPoint = segment[^1];
             }
 
             if (lastPoint.HasValue)
             {
                 var lp = lastPoint.Value;
-                context.DrawRectangle(fgBrush, null, new Rect(pad + lp.X - 4.5, pad + lp.Y - 4.5, 9.0, 9.0));
+                context.DrawEllipse(
+                    accentBrush,
+                    new Pen(surfaceBrush, 1.5),
+                    new Point(pad + lp.X, pad + lp.Y),
+                    4.0,
+                    4.0);
             }
         }
         catch

@@ -2,13 +2,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AdsbRadar.Mac.Views.AirportBoardView">
 
-    <Grid x:Name="RootGrid" RowDefinitions="52,2,Auto,*,Auto">
+    <Grid x:Name="RootGrid" RowDefinitions="52,1,Auto,*,Auto">
 
         <Border x:Name="HeaderBorder" Grid.Row="0" Padding="18,0">
             <TextBlock x:Name="HeaderText" Text="空港発着：KIX" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
         </Border>
 
-        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#000000" />
+        <Border x:Name="HeaderDivider" Grid.Row="1" Background="#D8D2C0" />
 
         <!-- 操作行 -->
         <Border x:Name="ControlBarBorder" Grid.Row="2" Padding="14,10">
@@ -16,19 +16,19 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button x:Name="PickAirportBtn" Content="空港を選ぶ" Height="38"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            CornerRadius="0" BorderThickness="1" Click="OnPickAirportClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnPickAirportClick" />
                     <Button x:Name="InputIataBtn" Content="IATA入力" Height="38"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            CornerRadius="0" BorderThickness="1" Click="OnInputIataClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnInputIataClick" />
                     <Button x:Name="DirArrBtn" Content="到着" Width="76" Height="38"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            CornerRadius="0" BorderThickness="1" Click="OnDirArrClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnDirArrClick" />
                     <Button x:Name="DirDepBtn" Content="出発" Width="76" Height="38"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            CornerRadius="0" BorderThickness="1" Click="OnDirDepClick" />
+                            CornerRadius="6" BorderThickness="1" Click="OnDirDepClick" />
                     <Button x:Name="DirGroundBtn" Content="地上" Width="76" Height="38"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            CornerRadius="0" BorderThickness="1" IsVisible="False" Click="OnDirGroundClick" />
+                            CornerRadius="6" BorderThickness="1" IsVisible="False" Click="OnDirGroundClick" />
                 </StackPanel>
 
                 <TextBlock x:Name="BoardStatusText" Grid.Column="1" FontSize="13"
@@ -37,20 +37,20 @@
 
                 <Button x:Name="RefreshBoardBtn" Grid.Column="2" Content="更新" Width="96" Height="38"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                        CornerRadius="0" BorderThickness="1" Click="OnRefreshClick" />
+                        CornerRadius="6" BorderThickness="1" Click="OnRefreshClick" />
             </Grid>
         </Border>
 
         <!-- 一覧領域（ヘッダー＋スクロール行） -->
-        <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="14,0,14,0">
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="14,0,14,8">
             <Grid x:Name="TableHeaderHost" Grid.Row="0" />
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="TableRowsPanel" Spacing="0" />
             </ScrollViewer>
         </Grid>
 
-        <!-- 下部注記バー（近傍推定案内／失敗時前回結果表示） -->
-        <Border x:Name="NoticeTopDivider" Grid.Row="4" BorderThickness="0,1,0,0" Padding="14,8">
+        <!-- 下部注記バー（近傍推定案内＝注意色の帯／失敗時前回結果表示） -->
+        <Border x:Name="NoticeTopDivider" Grid.Row="4" BorderThickness="4,1,0,0" Padding="14,9">
             <StackPanel Spacing="2">
                 <TextBlock x:Name="FallbackLine1" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" IsVisible="False" />
                 <TextBlock x:Name="FallbackLine2" FontSize="12.5" TextWrapping="Wrap" IsVisible="False" />
