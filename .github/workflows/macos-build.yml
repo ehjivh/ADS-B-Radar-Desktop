@@ -1,0 +1,63 @@
+# GitHub Actions ワークフロー案: ADS-B Radar for Mac ビルド・DMG 生成
+#
+# 【重要】配置先: .github/workflows/macos-build.yml
+# GitHub App の workflows 権限不足のため、本リポジトリでは packaging/macos/macos-build.yml に
+# 案として配置しています。リポジトリ管理者が手動で .github/workflows/macos-build.yml へ配置してください。
+#
+# - 実行トリガーは手動実行（workflow_dispatch）のみです。push / pull_request では実行しません。
+# - GitHub Releases への自動作成・添付は行いません。artifact を確認のうえ手動で Releases へ添付してください。
+
+name: Build ADS-B Radar for Mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '表示バージョン（省略時は src/AdsbRadar.Mac/AdsbRadar.Mac.csproj の <Version> を使用）'
+        required: false
+        type: string
+        default: ''
+      build_version:
+        description: 'ビルドバージョン CFBundleVersion（省略時は表示バージョンの数値部を使用）'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Show .NET environment
+        run: dotnet --info
+
+      - name: Run AdsbRadar.Core self-tests
+        run: dotnet run --project tests/AdsbRadar.Core.Tests/AdsbRadar.Core.Tests.csproj -c Release
+
+      - name: Build .app, ad-hoc sign, and create DMG
+        env:
+          ADSBRADAR_VERSION: ${{ inputs.version }}
+          ADSBRADAR_BUILD_VERSION: ${{ inputs.build_version }}
+        run: |
+          chmod +x packaging/macos/*.sh
+          ./packaging/macos/build-dmg.sh
+
+      - name: Upload DMG and SHA-256 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdsbRadar-macOS-arm64
+          path: |
+            dist/macos/AdsbRadar-*-macos-arm64.dmg
+            dist/macos/AdsbRadar-*-macos-arm64.dmg.sha256
+          if-no-files-found: error
