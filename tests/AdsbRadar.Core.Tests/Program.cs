@@ -5,6 +5,7 @@ using AdsbRadar.Core.AirLabs;
 using AdsbRadar.Core.Airports;
 using AdsbRadar.Core.Geo;
 using AdsbRadar.Core.History;
+using AdsbRadar.Core.Http;
 using AdsbRadar.Core.Profiles;
 using AdsbRadar.Core.Routes;
 using AdsbRadar.Core.Settings;
